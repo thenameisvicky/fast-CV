@@ -3,20 +3,142 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fast-CV</title>
+    <title>fast-CV: Tailor Your Resume to Any Job Description with AI (Free)</title>
     <meta
       name="description"
-      content="fast-CV re-angles the resume you already have to the job you're looking at — in your own format, on one page, without inventing anything."
+      content="fast-CV is a free, open-source AI resume tailor. Open a job posting, click the browser extension, and get your existing resume tailored to that job description in your own format, on one page, without invented skills."
     />
+    <link rel="canonical" href="https://fastcv.tokenly.in/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Tokenly" />
     <meta name="theme-color" content="#fafaf9" />
-    <meta property="og:title" content="fast-CV — Your resume, re-angled to the job" />
-    <meta property="og:url" content="https://fastcv.tokenly.in/" />
-    <meta
-      property="og:description"
-      content="Open a job, click once, get your resume tailored to it — cited, verified, one page."
-    />
+
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://tokenly.in/logo.png" />
+    <meta property="og:site_name" content="fast-CV by Tokenly" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://fastcv.tokenly.in/" />
+    <meta property="og:title" content="fast-CV: Tailor your resume to any job description" />
+    <meta property="og:description" content="Open a job, click once, get the resume you already have tailored to it. Cited, verified, one page. Free and open source." />
+    <meta property="og:image" content="https://fastcv.tokenly.in/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="fast-CV: tailor your resume to any job description, without inventing anything" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="fast-CV: Tailor your resume to any job description" />
+    <meta name="twitter:description" content="Free, open-source AI resume tailor. Your format, one page, nothing invented." />
+    <meta name="twitter:image" content="https://fastcv.tokenly.in/og-image.png" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://tokenly.in/#org",
+          "name": "Tokenly",
+          "url": "https://tokenly.in/",
+          "logo": "https://fastcv.tokenly.in/logo.png",
+          "sameAs": ["https://github.com/thenameisvicky"]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://fastcv.tokenly.in/#website",
+          "url": "https://fastcv.tokenly.in/",
+          "name": "fast-CV",
+          "alternateName": ["fastCV", "Fast CV"],
+          "publisher": { "@id": "https://tokenly.in/#org" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://fastcv.tokenly.in/#app",
+          "name": "fast-CV",
+          "alternateName": ["fastCV", "Fast CV"],
+          "description": "A free, open-source browser extension that tailors your existing resume to the job description you are viewing, in your own format, on one page, without inventing skills, employers or numbers.",
+          "url": "https://fastcv.tokenly.in/",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "Resume tailoring",
+          "operatingSystem": "Chrome, Brave, Firefox (Windows, macOS, Linux)",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "featureList": [
+            "Tailors your existing resume to a job description",
+            "Every rewritten bullet cites its source bullet",
+            "Flags any tool, name or number not in your resume",
+            "Keeps your own resume format on one page",
+            "Lists skills the job wants that you lack, separately",
+            "Runs locally with Ollama or with your own Gemini, OpenAI or Anthropic key",
+            "Editable preview and PDF download"
+          ],
+          "sameAs": ["https://github.com/thenameisvicky/fast-resume"],
+          "publisher": { "@id": "https://tokenly.in/#org" }
+        }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is fast-CV a resume builder?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not in the usual sense. A resume builder starts you from a blank template. fast-CV starts from the resume you already have and tailors it to each job description, keeping your own layout and fonts. If you don't have a resume yet, write one first with any builder or editor, then use fast-CV to tailor it for every application."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is fast-CV free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. fast-CV is free and open source. You can run it fully offline with Ollama at no cost, or use your own Gemini, OpenAI or Anthropic API key, which those providers bill you for directly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will it add skills or experience I don't have?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Every rewritten bullet must cite the bullet it came from, or your original wording is restored. Any tool, name or number that isn't in your resume is highlighted for you to check, and skills can only be re-ordered, never added. Skills the job asks for that you lack are listed separately, outside the resume."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work with LinkedIn and other job sites?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The extension reads the job description from the page you're on — LinkedIn, Indeed, Greenhouse, Lever, Workday, Ashby or a company careers page. If it picks the wrong text, paste the job description in yourself."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which browsers does it support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Chrome, Brave and Firefox on Windows, macOS and Linux."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my resume private?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your resume and the job description are processed by a small server on your own computer. With Ollama, nothing leaves your machine. With an API key, the text goes only to the provider you chose."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the tailored resume ATS-friendly?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "fast-CV keeps the structure of your original resume, so a resume that parses well in an applicant tracking system stays that way. It re-orders and re-words content toward the job's own terms, using only what you actually wrote, and outputs a one-page text-based PDF."
+      }
+    }
+  ]
+}
+    </script>
     <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,7 +168,8 @@
       <nav class="nav-links">
         <a href="#how">How it works</a>
         <a href="#features">Guarantees</a>
-        <a href="#stack">Stack</a>
+        <a href="#compare">vs builders</a>
+        <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
         <a class="btn btn-small nav-github" href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">GitHub</a>
@@ -59,18 +182,20 @@
     <nav id="mobileMenu" class="mobile-menu" aria-label="Mobile">
       <a href="#how">How it works</a>
       <a href="#features">Guarantees</a>
-      <a href="#stack">Stack</a>
+      <a href="#compare">vs builders</a>
+      <a href="#faq">FAQ</a>
       <a href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">GitHub</a>
     </nav>
 
     <main id="top">
       <section class="hero">
         <div class="hero-copy">
-          <h1 class="load-in" style="--d: 0ms">Your resume, <span class="accent">re&#8209;angled</span> to every job.</h1>
+          <h1 class="load-in" style="--d: 0ms">Tailor your resume to <span class="accent">any job description</span>, in one click.</h1>
           <p class="lead load-in" style="--d: 200ms">
-            Open a job posting, click once. fast&#8209;CV rewrites the resume you already
-            have to match it — in your own format, on one page, editable and ready
-            to download as a PDF. Every line is cited back to what you actually wrote.
+            fast&#8209;CV is a free, open-source AI resume tailor for your browser. Open a job
+            posting, click once, and the resume you already have is re-angled to match it —
+            in your own format, on one page, editable and ready to download as a PDF.
+            Every line is cited back to what you actually wrote.
           </p>
           <div class="hero-cta load-in" style="--d: 300ms">
             <a class="btn btn-primary" href="#how">See how it works</a>
@@ -123,8 +248,8 @@
       <section id="how" class="section">
         <div class="section-head reveal">
           <span class="eyebrow">How it works</span>
-          <h2>From job posting to PDF, without leaving the tab.</h2>
-          <p>Every stage is small, checkable and yours to override.</p>
+          <h2>How to tailor your resume to a job description</h2>
+          <p>From job posting to PDF without leaving the tab. Every stage is small, checkable and yours to override.</p>
         </div>
 
         <ol class="pipeline">
@@ -159,8 +284,8 @@
       <section id="features" class="section">
         <div class="section-head reveal">
           <span class="eyebrow">Guarantees</span>
-          <h2>Tailored, not fabricated.</h2>
-          <p>Enforced mechanically — not by asking the model politely.</p>
+          <h2>An AI resume tailor that never invents experience</h2>
+          <p>Tailored, not fabricated. Enforced mechanically — not by asking the model politely.</p>
         </div>
 
         <div class="features">
@@ -198,7 +323,7 @@
       <section id="stack" class="section">
         <div class="section-head reveal">
           <span class="eyebrow">Stack</span>
-          <h2>Small, local, inspectable.</h2>
+          <h2>Small, local, open source</h2>
         </div>
         <ul class="stack reveal">
           <li>Chrome MV3</li>
@@ -214,9 +339,70 @@
         </ul>
       </section>
 
+      <section id="compare" class="section">
+        <div class="section-head reveal">
+          <span class="eyebrow">fast-CV vs resume builders</span>
+          <h2>Not another resume builder</h2>
+          <p>Resume builders help you write a resume once. fast-CV helps you send the right version of it to every job.</p>
+        </div>
+        <div class="compare reveal">
+          <table>
+            <caption class="sr-only">How fast-CV compares with a typical online resume builder</caption>
+            <thead>
+              <tr><th scope="col"></th><th scope="col">Typical resume builder</th><th scope="col">fast-CV</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Starts from</th><td>A blank template</td><td>Your existing resume</td></tr>
+              <tr><th scope="row">Per job</th><td>Edit by hand for each application</td><td>Tailored to the job description in one click</td></tr>
+              <tr><th scope="row">Layout</th><td>Their templates</td><td>Your own format, fonts and margins</td></tr>
+              <tr><th scope="row">AI rewriting</th><td>Can add claims you can't back up</td><td>Every line cited to what you wrote</td></tr>
+              <tr><th scope="row">Your data</th><td>Stored in their cloud account</td><td>Stays on your computer</td></tr>
+              <tr><th scope="row">Price</th><td>Often a paid subscription</td><td>Free and open source</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="section-head reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2>Questions about tailoring your resume with fast-CV</h2>
+        </div>
+        <div class="faq reveal">
+          <details class="faq-item">
+            <summary>Is fast-CV a resume builder?</summary>
+            <p>Not in the usual sense. A resume builder starts you from a blank template. fast-CV starts from the resume you already have and tailors it to each job description, keeping your own layout and fonts. If you don't have a resume yet, write one first with any builder or editor, then use fast-CV to tailor it for every application.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is fast-CV free?</summary>
+            <p>Yes. fast-CV is free and open source. You can run it fully offline with Ollama at no cost, or use your own Gemini, OpenAI or Anthropic API key, which those providers bill you for directly.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Will it add skills or experience I don't have?</summary>
+            <p>No. Every rewritten bullet must cite the bullet it came from, or your original wording is restored. Any tool, name or number that isn't in your resume is highlighted for you to check, and skills can only be re-ordered, never added. Skills the job asks for that you lack are listed separately, outside the resume.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does it work with LinkedIn and other job sites?</summary>
+            <p>Yes. The extension reads the job description from the page you're on — LinkedIn, Indeed, Greenhouse, Lever, Workday, Ashby or a company careers page. If it picks the wrong text, paste the job description in yourself.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which browsers does it support?</summary>
+            <p>Chrome, Brave and Firefox on Windows, macOS and Linux.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is my resume private?</summary>
+            <p>Your resume and the job description are processed by a small server on your own computer. With Ollama, nothing leaves your machine. With an API key, the text goes only to the provider you chose.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is the tailored resume ATS-friendly?</summary>
+            <p>fast-CV keeps the structure of your original resume, so a resume that parses well in an applicant tracking system stays that way. It re-orders and re-words content toward the job's own terms, using only what you actually wrote, and outputs a one-page text-based PDF.</p>
+          </details>
+        </div>
+      </section>
+
       <section class="cta reveal">
         <h2>Apply with the resume you already have.</h2>
-        <p>Clone the repo, run the server, load the extension.</p>
+        <p>Free and open source. Clone the repo, run the server, load the extension in Chrome, Brave or Firefox.</p>
         <a class="btn btn-primary" href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">Get the code</a>
       </section>
     </main>
