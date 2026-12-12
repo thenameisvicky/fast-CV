@@ -1,0 +1,7 @@
+**
+!backend/**
+!server/**
+!extension/fonts/**
+backend/node_modules
+backend/dist
+backend/.env
