@@ -1,0 +1,48 @@
+{
+  "name": "fast-cv-backend",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "start": "node --disallow-code-generation-from-strings --enable-source-maps dist/server.js",
+    "migrate": "npm run build && node --enable-source-maps dist/src/infrastructure/storage/migrate.js",
+    "format": "prettier --write server.ts src",
+    "format:check": "prettier --check server.ts src",
+    "test": "npm run format:check && npm run build && mocha"
+  },
+  "dependencies": {
+    "@express-rate-limit/cluster-memory-store": "^0.3.1",
+    "amqplib": "^2.4.4",
+    "argon2": "^0.45.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jose": "^6.3.1",
+    "pdfjs-dist": "^3.11.174",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "throng": "^5.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/chai": "^5.2.3",
+    "@types/express": "^5.0.6",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/sinon": "^22.0.2",
+    "@types/throng": "^5.0.7",
+    "chai": "^5.3.3",
+    "embedded-postgres": "^16.16.0-beta.19",
+    "mocha": "^12.0.3",
+    "prettier": "^3.10.2",
+    "sinon": "^22.1.0",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "argon2@0.45.2": true,
+    "@embedded-postgres/linux-x64@16.16.0-beta.19": true
+  }
+}

@@ -1,457 +1,534 @@
-// ==========================================================================
-// Tokenly base — identical on tokenly.in, Kural and fast-CV.
-// Change it in one page, copy it to the others. Page code goes below the
-// "Page" banner at the end of this file.
-// ==========================================================================
+// JumpJob landing: theme, nav, reveals, and the scripted demos.
+// The product shots are HTML copies of the real dashboard with mock data.
+document.documentElement.classList.add('js');
 
-const root = document.documentElement;
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-document.getElementById("year").textContent = new Date().getFullYear();
+/* ---------- Theme ---------- */
 
-// Trigger the hero load-in once the first frame has painted.
-requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("loaded")));
-
-// ---------- Mobile menu ----------
-
-const menuToggle = document.getElementById("menuToggle");
-const mobileMenu = document.getElementById("mobileMenu");
-
-function setMenu(open) {
-  document.body.classList.toggle("menu-open", open);
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+const themeMeta = $('meta[name="theme-color"]');
+function paintTheme() {
+  const light = document.documentElement.dataset.theme === 'light';
+  themeMeta.content = light ? '#ffffff' : '#0a0a0a';
+  $$('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme'));
 }
+$$('[data-theme-toggle]').forEach((b) =>
+  b.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch (e) {}
+    paintTheme();
+  }),
+);
+paintTheme();
 
-menuToggle.addEventListener("click", () => {
-  setMenu(!document.body.classList.contains("menu-open"));
+/* ---------- Mobile nav ---------- */
+
+const nav = $('.nav');
+const navToggle = $('.nav-toggle');
+function setNav(open) {
+  nav.dataset.open = String(open);
+  navToggle.setAttribute('aria-expanded', String(open));
+}
+navToggle?.addEventListener('click', () => setNav(nav.dataset.open !== 'true'));
+$$('.nav-links a').forEach((a) => a.addEventListener('click', () => setNav(false)));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && nav.dataset.open === 'true') {
+    setNav(false);
+    navToggle.focus();
+  }
 });
 
-mobileMenu.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => setMenu(false));
-});
+/* ---------- Plans: the one place for prices and limits on this site ---------- */
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") setMenu(false);
-});
+// Prices are in rupees and include taxes. TODO(intl): international pricing.
+// Credits, watched pages and every other limit are PER MONTH on every billing period:
+// a quarterly or yearly plan gets its monthly credits at the start of each month,
+// and unused credits do not roll over.
+const PERIODS = [
+  { key: 'monthly', label: 'Monthly', billed: 'billed monthly' },
+  { key: 'quarterly', label: 'Quarterly', billed: 'billed every 3 months' },
+  { key: 'yearly', label: 'Yearly', billed: 'billed yearly' },
+];
+const PERIOD_MONTHS = { monthly: 1, quarterly: 3, yearly: 12 };
+const DEFAULT_PERIOD = 'yearly';
+const TOP_UP = { price: 49, credits: 50 };
+const TRIAL_CREDITS = 10; // managed credits, once per verified account
+const REFUND = { days: 7, underCredits: 10 }; // quarterly and yearly plans
 
-document.addEventListener("click", (event) => {
-  if (!document.body.classList.contains("menu-open")) return;
-  if (mobileMenu.contains(event.target) || menuToggle.contains(event.target)) return;
-  setMenu(false);
-});
-
-window.matchMedia("(min-width: 641px)").addEventListener("change", (event) => {
-  if (event.matches) setMenu(false);
-});
-
-// ---------- Reveal on scroll ----------
-
-const revealed = document.querySelectorAll(".reveal");
-
-if ("IntersectionObserver" in window && !reducedMotion) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
-  );
-
-  revealed.forEach((el, i) => {
-    el.style.transitionDelay = `${(i % 5) * 60}ms`;
-    observer.observe(el);
-  });
-} else {
-  revealed.forEach((el) => el.classList.add("visible"));
-}
-
-// ---------- Animated backdrop ----------
-
-// Sizes the full-viewport #bg canvas and runs the page's draw(view, now) every
-// frame, pausing while the tab is hidden. Reduced motion draws one still frame.
-function startBackdrop({ draw, resize = () => {} }) {
-  const canvas = document.getElementById("bg");
-  const view = { ctx: canvas.getContext("2d"), width: 0, height: 0 };
-
-  function fit() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    view.width = window.innerWidth;
-    view.height = window.innerHeight;
-    canvas.width = view.width * dpr;
-    canvas.height = view.height * dpr;
-    view.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    resize(view);
-  }
-
-  fit();
-  window.addEventListener("resize", () => {
-    fit();
-    if (reducedMotion) draw(view, 0);
-  });
-
-  if (reducedMotion) {
-    draw(view, 0);
-    return;
-  }
-
-  let rafId = 0;
-  const frame = (now) => {
-    draw(view, now);
-    rafId = requestAnimationFrame(frame);
-  };
-  rafId = requestAnimationFrame(frame);
-  document.addEventListener("visibilitychange", () => {
-    cancelAnimationFrame(rafId);
-    if (!document.hidden) rafId = requestAnimationFrame(frame);
-  });
-}
-
-// ==========================================================================
-// Page
-// ==========================================================================
-
-// ---------- Animated document background ----------
-
-// Faint lines of "text", like a resume page. Every so often one line is
-// re-angled: its words re-order and re-size in place, staying within ~10% of
-// the original length, and leave a small citation tick behind.
-let rows = [];
-
-const INK_RGB = "15, 15, 20";
-const ACCENT_RGB = "200, 65, 65";
-const LINE_GAP = 30;
-const BAR_HEIGHT = 5;
-const WORD_GAP = 7;
-const REWRITE_MS = 1400;
-const CITE_MS = 3500;
-
-const rand = (min, max) => min + Math.random() * (max - min);
-const ease = (p) => 1 - Math.pow(1 - p, 3);
-
-function makeWords(length) {
-  const words = [];
-  let used = 0;
-  while (used < length) {
-    const w = Math.min(rand(14, 72), length - used);
-    if (w < 10) break;
-    words.push(w);
-    used += w + WORD_GAP;
-  }
-  return words;
-}
-
-function buildRows({ width, height }) {
-  const margin = width < 640 ? 16 : 32;
-  const column = width - margin * 2;
-  rows = [];
-  let lineInPara = 0;
-  let paraLength = Math.floor(rand(3, 7));
-  for (let y = LINE_GAP / 2; y < height + LINE_GAP; y += LINE_GAP) {
-    if (lineInPara === paraLength) {
-      // Blank line between paragraphs.
-      lineInPara = 0;
-      paraLength = Math.floor(rand(3, 7));
-      continue;
-    }
-    const last = lineInPara === paraLength - 1;
-    const length = column * (last ? rand(0.25, 0.6) : rand(0.85, 1));
-    rows.push({ y, x: margin, words: makeWords(length), from: null, start: 0, done: 0 });
-    lineInPara++;
-  }
-}
-
-// Shuffle and re-size the words, then scale so the line stays within ~10%.
-function rewrite(row, now) {
-  const before = row.words.reduce((a, b) => a + b, 0);
-  const next = row.words.map((w) => w * rand(0.7, 1.3)).sort(() => Math.random() - 0.5);
-  const after = next.reduce((a, b) => a + b, 0);
-  const scale = (before * rand(0.92, 1.08)) / after;
-  row.from = row.words.slice();
-  row.to = next.map((w) => Math.max(10, w * scale));
-  row.start = now;
-}
-
-function bar(ctx, x, y, w) {
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x, y - BAR_HEIGHT / 2, w, BAR_HEIGHT, BAR_HEIGHT / 2);
-  else ctx.rect(x, y - BAR_HEIGHT / 2, w, BAR_HEIGHT);
-  ctx.fill();
-}
-
-function drawRow(ctx, row, now) {
-  let words = row.words;
-  let progress = 1;
-  if (row.from) {
-    progress = Math.min(1, (now - row.start) / REWRITE_MS);
-    const e = ease(progress);
-    words = row.from.map((w, i) => w + (row.to[i] - w) * e);
-    if (progress === 1) {
-      row.words = row.to;
-      row.from = null;
-      row.done = now;
-    }
-  }
-
-  const rewriting = progress < 1;
-  // Accent glows in while rewriting, then settles back to ink.
-  const glow = rewriting ? Math.sin(progress * Math.PI) : 0;
-  let x = row.x;
-  words.forEach((w) => {
-    ctx.fillStyle = `rgba(${INK_RGB}, ${0.035 * (1 - glow)})`;
-    bar(ctx, x, row.y, w);
-    if (glow > 0) {
-      ctx.fillStyle = `rgba(${ACCENT_RGB}, ${0.22 * glow})`;
-      bar(ctx, x, row.y, w);
-    }
-    x += w + WORD_GAP;
-  });
-
-  if (rewriting) {
-    // Caret sweeping across the line as it is rewritten.
-    const caret = row.x + (x - row.x) * ease(progress);
-    ctx.fillStyle = `rgba(${ACCENT_RGB}, ${0.5 * glow})`;
-    ctx.fillRect(caret, row.y - 8, 1.5, 16);
-  } else if (row.done && now - row.done < CITE_MS) {
-    // Citation tick: the rewrite points back at its source.
-    const fade = 1 - (now - row.done) / CITE_MS;
-    ctx.fillStyle = `rgba(${ACCENT_RGB}, ${0.35 * fade})`;
-    bar(ctx, x + 2, row.y, 16);
-  }
-}
-
-let nextRewrite = 0;
-
-startBackdrop({
-  resize: buildRows,
-  draw({ ctx, width, height }, now) {
-    if (now && now >= nextRewrite && rows.length) {
-      const idle = rows.filter((r) => !r.from);
-      if (idle.length) rewrite(idle[Math.floor(Math.random() * idle.length)], now);
-      nextRewrite = now + rand(500, 1100);
-    }
-    ctx.clearRect(0, 0, width, height);
-    rows.forEach((row) => drawRow(ctx, row, now));
-  },
-});
-
-// ---------- Tailoring demo ----------
-
-const paper = document.getElementById("paper");
-const bulletList = document.getElementById("bullets");
-const skillsEl = document.getElementById("skills");
-const jobHost = document.getElementById("jobHost");
-const jobTitle = document.getElementById("jobTitle");
-const demoState = document.getElementById("demoState");
-const checks = document.getElementById("checks");
-
-// The resume as written. Rewrites below only re-order and re-word these facts.
-const source = {
-  b1: "Built a Node.js service that parses PDF resumes into structured JSON for 40k users.",
-  b2: "Cut p95 API latency by 38% by moving hot paths to Redis caching.",
-  b3: "Wrote a retrieval pipeline over Postgres and pgvector for internal search.",
-};
-const sourceSkills = ["Node.js", "TypeScript", "Python", "Postgres", "Redis", "pgvector", "Docker", "React"];
-
-const jobs = [
+const PLANS = [
   {
-    host: "linkedin.com/jobs",
-    title: "AI Engineer, Retrieval",
-    bullets: [
-      { from: "b3", text: "Built a retrieval pipeline over Postgres and pgvector powering internal search." },
-      { from: "b1", text: "Shipped a Node.js document-parsing service turning PDF resumes into structured JSON for 40k users." },
-      { from: "b2", text: "Reduced p95 API latency 38% by caching hot paths in Redis." },
+    key: 'free',
+    name: 'Free',
+    blurb: 'Your own key or a local model.',
+    prices: { monthly: 0, quarterly: 0, yearly: 0 },
+    limits: { versions: 3, tracker: 25, watchPages: 10, watchEvery: '3 hours' },
+    features: (l) => [
+      'Your own API key or a local model, unlimited',
+      `${TRIAL_CREDITS} managed credits to try, once per verified account`,
+      `${l.versions} saved resume versions`,
+      `Track ${l.tracker} jobs`,
+      `Watch ${l.watchPages} pages, checked every ${l.watchEvery}`,
+      'Alerts in the extension and by email',
+      'Community support',
     ],
-    skills: ["Python", "pgvector", "Postgres", "Node.js", "TypeScript", "Redis", "Docker", "React"],
-    lead: 3,
-    gaps: "LangChain, Kubernetes",
   },
   {
-    host: "careers.example.com",
-    title: "Backend Engineer, Payments",
-    bullets: [
-      { from: "b2", text: "Lowered p95 API latency by 38% by moving hot request paths onto Redis caching." },
-      { from: "b1", text: "Built and ran a Node.js service parsing PDF resumes into structured JSON for 40k users." },
-      { from: "b3", text: "Wrote a Postgres-backed retrieval pipeline with pgvector for internal search." },
+    key: 'go',
+    name: 'Go',
+    recommended: true,
+    blurb: 'Managed AI for a steady job search.',
+    prices: { monthly: 99, quarterly: 267, yearly: 949 },
+    limits: { credits: 100, versions: 10, watchPages: 25, watchEvery: '30 minutes' },
+    features: (l) => [
+      `Managed AI, ${l.credits} credits a month`,
+      `${l.versions} saved resume versions`,
+      'Unlimited job tracking',
+      'Cover letters and gap fixer',
+      `Watch ${l.watchPages} pages, checked every ${l.watchEvery}`,
+      'Alerts in the extension and by email',
+      `Top up ${TOP_UP.credits} credits for ${rupees(TOP_UP.price)}`,
+      'Email support',
     ],
-    skills: ["Node.js", "TypeScript", "Redis", "Postgres", "Docker", "Python", "pgvector", "React"],
-    lead: 3,
-    gaps: "Go, Kafka",
   },
   {
-    host: "jobs.example.io",
-    title: "Full-stack Engineer, Product",
-    bullets: [
-      { from: "b1", text: "Built a Node.js service turning uploaded PDF resumes into structured JSON for 40k users." },
-      { from: "b2", text: "Cut p95 API latency by 38% by moving hot paths behind Redis caching." },
-      { from: "b3", text: "Wrote a Postgres and pgvector retrieval pipeline behind internal search." },
+    key: 'pro',
+    name: 'Pro',
+    blurb: 'For an all-out search.',
+    prices: { monthly: 599, quarterly: 1699, yearly: 5999 },
+    limits: { credits: 500, versions: 20, watchPages: 100, watchEvery: '15 minutes', whatsapp: 100, autoApply: 100, followUps: 30 },
+    features: (l) => [
+      'Everything in Go, and:',
+      `Managed AI, ${l.credits} credits a month`,
+      `${l.versions} saved resume versions`,
+      `Watch ${l.watchPages} pages, checked every ${l.watchEvery}`,
+      `WhatsApp alerts, up to ${l.whatsapp} a month, as a digest`,
+      `Auto-apply with your resume: opt-in, up to ${l.autoApply} a month, you solve captchas`,
+      `Follow-up emails: drafts you approve, up to ${l.followUps} a day`,
+      'Priority email support',
     ],
-    skills: ["TypeScript", "React", "Node.js", "Postgres", "Redis", "Docker", "Python", "pgvector"],
-    lead: 3,
-    gaps: "Next.js",
   },
 ];
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function rupees(n) {
+  return `₹${n.toLocaleString('en-IN')}`;
+}
+/** What a plan costs a month on a period, and how much that saves against paying monthly. */
+function quote(plan, period) {
+  const months = PERIOD_MONTHS[period];
+  const total = plan.prices[period];
+  const full = plan.prices.monthly * months;
+  return {
+    total,
+    perMonth: Math.round(total / months),
+    save: full ? Math.round((1 - total / full) * 100) : 0,
+  };
+}
+function waitlistHref(plan, period) {
+  const subject = `JumpJob waitlist (${plan.name}${plan.prices.monthly ? `, ${period}` : ''})`;
+  const body = `Hi, please add me to the JumpJob waitlist.\n\nPlan: ${plan.name}${plan.prices.monthly ? ` (${period})` : ''}\nBrowser: `;
+  return `mailto:b@jumpjob.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
-function renderSource() {
-  bulletList.textContent = "";
-  Object.values(source).forEach((text) => {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
-    span.className = "bullet-text";
-    span.textContent = text;
-    li.append(span);
-    bulletList.append(li);
+const periodsEl = $('[data-periods]');
+const plansEl = $('[data-plans]');
+
+function renderPlans(period) {
+  const periodInfo = PERIODS.find((p) => p.key === period);
+  plansEl.innerHTML = PLANS.map((plan) => {
+    const q = quote(plan, period);
+    const paid = plan.prices.monthly > 0;
+    const billed = !paid
+      ? 'Free forever'
+      : period === 'monthly'
+        ? 'Billed monthly'
+        : `${rupees(q.total)} ${periodInfo.billed}${q.save ? ` · save ${q.save}%` : ''}`;
+    const items = plan
+      .features(plan.limits)
+      .map((f) =>
+        f.endsWith(':')
+          ? `<li class="lead">${f}</li>`
+          : `<li><svg class="i" aria-hidden="true"><use href="#i-check" /></svg>${f}</li>`,
+      )
+      .join('');
+    return `<article class="plan${plan.recommended ? ' plan-main' : ''}">
+      <h3>${plan.name}${plan.recommended ? ' <span class="rec">Recommended</span>' : ''}</h3>
+      <p class="dim">${plan.blurb}</p>
+      <p class="price"><span class="amount">${rupees(q.perMonth)}</span><span class="per">/month</span></p>
+      <p class="billed">${billed}</p>
+      <ul class="ticks">${items}</ul>
+      <a class="btn ${plan.recommended ? 'btn-primary' : 'btn-ghost'} full" href="${waitlistHref(plan, period)}">Join the waitlist</a>
+    </article>`;
+  }).join('');
+  $$('button', periodsEl).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
+}
+
+if (periodsEl && plansEl) {
+  periodsEl.innerHTML = PERIODS.map((p) => {
+    const best = Math.max(...PLANS.map((plan) => quote(plan, p.key).save));
+    return `<button type="button" data-period="${p.key}">${p.label}${best ? ` <span class="save">save up to ${best}%</span>` : ''}</button>`;
+  }).join('');
+  periodsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-period]');
+    if (b) renderPlans(b.dataset.period);
   });
-  renderSkills(sourceSkills, 0);
+  renderPlans(DEFAULT_PERIOD);
 }
 
-function renderSkills(list, lead) {
-  skillsEl.textContent = "";
-  list.forEach((name, i) => {
-    const span = document.createElement("span");
-    span.textContent = name;
-    span.dataset.skill = name;
-    if (i < lead) span.className = "lead-skill";
-    skillsEl.append(span);
-  });
+// numbers named in the FAQ
+const BIND = {
+  trialCredits: TRIAL_CREDITS,
+  topUpCredits: TOP_UP.credits,
+  topUpPrice: rupees(TOP_UP.price),
+  autoApply: PLANS.find((p) => p.key === 'pro').limits.autoApply,
+  followUps: PLANS.find((p) => p.key === 'pro').limits.followUps,
+  refundDays: REFUND.days,
+  refundCredits: REFUND.underCredits,
+};
+$$('[data-bind]').forEach((el) => (el.textContent = String(BIND[el.dataset.bind])));
+
+// structured data for search engines, from the same plans and the visible FAQ
+function addJsonLd(data) {
+  const s = document.createElement('script');
+  s.type = 'application/ld+json';
+  s.textContent = JSON.stringify(data);
+  document.head.append(s);
 }
+addJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  '@id': 'https://www.jumpjob.in/#app',
+  offers: PLANS.flatMap((plan) =>
+    (plan.prices.monthly ? PERIODS : PERIODS.slice(0, 1)).map((p) => ({
+      '@type': 'Offer',
+      name: plan.prices.monthly ? `${plan.name} (${p.label.toLowerCase()})` : plan.name,
+      price: String(plan.prices[p.key]),
+      priceCurrency: 'INR',
+      ...(plan.prices.monthly && {
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: String(plan.prices[p.key]),
+          priceCurrency: 'INR',
+          billingDuration: `P${PERIOD_MONTHS[p.key]}M`,
+        },
+      }),
+    })),
+  ),
+});
+addJsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: $$('.faq details').map((d) => ({
+    '@type': 'Question',
+    name: $('summary', d).textContent.trim(),
+    acceptedAnswer: { '@type': 'Answer', text: $('p', d).textContent.trim() },
+  })),
+});
 
-// FLIP: re-order the skills in place and let each one glide to its new slot.
-function reorderSkills(list, lead) {
-  const before = new Map();
-  skillsEl.querySelectorAll("span").forEach((el) => before.set(el.dataset.skill, el.getBoundingClientRect()));
-  renderSkills(list, lead);
-  skillsEl.querySelectorAll("span").forEach((el) => {
-    const prev = before.get(el.dataset.skill);
-    const next = el.getBoundingClientRect();
-    if (!prev) return;
-    el.animate(
-      [
-        { transform: `translate(${prev.left - next.left}px, ${prev.top - next.top}px)` },
-        { transform: "none" },
-      ],
-      { duration: 650, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
-    );
-  });
-}
+/* ---------- Reveal on scroll ---------- */
 
-async function setState(text) {
-  if (demoState.textContent === text) return;
-  demoState.classList.add("fading");
-  await sleep(250);
-  demoState.textContent = text;
-  demoState.classList.remove("fading");
-}
-
-async function setJob(job) {
-  jobTitle.classList.add("fading");
-  await sleep(250);
-  jobHost.textContent = job.host;
-  jobTitle.textContent = job.title;
-  jobTitle.classList.remove("fading");
-}
-
-function setCheck(name, value) {
-  const li = checks.querySelector(`[data-check="${name}"]`);
-  li.querySelector(".check-value").textContent = value;
-  li.classList.toggle("done", value !== "—");
-}
-
-function resetChecks() {
-  ["cited", "unattested", "added", "pages", "gaps"].forEach((name) => setCheck(name, "—"));
-}
-
-function cite(li, from) {
-  const tag = document.createElement("span");
-  tag.className = "cite";
-  tag.textContent = `← ${from}`;
-  li.append(tag);
-}
-
-async function rewriteBullet(li, { from, text }) {
-  const span = li.querySelector(".bullet-text");
-  li.classList.add("active");
-  span.classList.add("fading");
-  await sleep(300);
-  span.textContent = "";
-  span.classList.remove("fading");
-  const words = text.split(" ");
-  for (let i = 0; i < words.length; i++) {
-    if (i) span.append(" ");
-    const w = document.createElement("span");
-    w.className = "word";
-    w.textContent = words[i];
-    span.append(w);
-    await sleep(55 + Math.random() * 55);
-  }
-  cite(li, from);
-  await sleep(350);
-  li.classList.remove("active");
-}
-
-function showFinal(job) {
-  jobHost.textContent = job.host;
-  jobTitle.textContent = job.title;
-  bulletList.querySelectorAll("li").forEach((li, i) => {
-    li.querySelector(".bullet-text").textContent = job.bullets[i].text;
-    cite(li, job.bullets[i].from);
-  });
-  renderSkills(job.skills, job.lead);
-  setCheck("cited", `${job.bullets.length} / ${job.bullets.length}`);
-  setCheck("unattested", "0");
-  setCheck("added", "0");
-  setCheck("pages", "1 / 1");
-  setCheck("gaps", job.gaps);
-  demoState.textContent = "Fits one page";
-}
-
-async function runDemo() {
-  let index = 0;
-  while (true) {
-    const job = jobs[index];
-    renderSource();
-    resetChecks();
-    await setJob(job);
-    setState("Reading job post");
-    await sleep(1400);
-
-    paper.classList.add("working");
-    setState("Tailoring");
-    const items = bulletList.querySelectorAll("li");
-    for (let i = 0; i < items.length; i++) {
-      await rewriteBullet(items[i], job.bullets[i]);
+const revealer = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('in');
+      revealer.unobserve(e.target);
     }
-    reorderSkills(job.skills, job.lead);
-    await sleep(800);
+  },
+  { rootMargin: '0px 0px -10% 0px' },
+);
+$$('.reveal').forEach((el) => revealer.observe(el));
 
-    setState("Verifying");
-    await sleep(500);
-    setCheck("cited", `${job.bullets.length} / ${job.bullets.length}`);
-    await sleep(280);
-    setCheck("unattested", "0");
-    await sleep(280);
-    setCheck("added", "0");
-    await sleep(280);
-    setCheck("pages", "1 / 1");
-    await sleep(280);
-    setCheck("gaps", job.gaps);
+/* ---------- Stages: a fixed design size, scaled to fit ---------- */
 
-    paper.classList.remove("working");
-    setState("Fits one page");
-    await sleep(3200);
-    index = (index + 1) % jobs.length;
+function fit(wrap) {
+  const stage = $('.stage', wrap);
+  const width = wrap.clientWidth;
+  const narrow = wrap.dataset.nw && width < 640;
+  const w = Number(narrow ? wrap.dataset.nw : wrap.dataset.w);
+  const h = Number(narrow ? wrap.dataset.nh : wrap.dataset.h);
+  const s = width / w;
+  wrap.dataset.size = narrow ? 'narrow' : 'wide';
+  stage.style.setProperty('--w', `${w}px`);
+  stage.style.setProperty('--h', `${h}px`);
+  stage.style.setProperty('--s', String(s));
+  wrap.style.aspectRatio = 'auto';
+  wrap.style.height = `${h * s}px`;
+}
+const sizer = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+$$('.stage-wrap').forEach((wrap) => {
+  fit(wrap);
+  sizer.observe(wrap);
+});
+
+/* ---------- Player: runs a demo script, pausable at every wait ---------- */
+
+class Player {
+  constructor(root, { script, setup, poster }) {
+    this.root = root;
+    // small feature demos have no .stage; they run on their UI block
+    this.stage = $('.stage', root) || $('.ui', root) || root;
+    this.script = script;
+    this.poster = poster;
+    this.visible = false;
+    this.userPaused = false;
+    this.playing = false;
+    this.running = false;
+    this.pending = null;
+    this.timer = null;
+    setup?.(this);
+
+    const toggle = $('.demo-toggle', root);
+    toggle?.addEventListener('click', () => {
+      this.userPaused = !this.userPaused;
+      root.classList.toggle('paused', this.userPaused);
+      toggle.setAttribute('aria-label', this.userPaused ? 'Play demo' : 'Pause demo');
+      this.update();
+    });
+    new IntersectionObserver(([e]) => {
+      this.visible = e.isIntersecting;
+      this.update();
+    }, { threshold: 0.2 }).observe(root);
+    document.addEventListener('visibilitychange', () => this.update());
+    reduce.addEventListener('change', () => this.update());
+    if (reduce.matches) poster?.(this);
+  }
+
+  update() {
+    if (reduce.matches) {
+      this.halt();
+      this.playing = false;
+      this.poster?.(this);
+      return;
+    }
+    const go = this.visible && !this.userPaused && !document.hidden;
+    if (go === this.playing) return;
+    this.playing = go;
+    if (!go) return this.halt();
+    if (!this.running) this.loop();
+    else this.arm();
+  }
+
+  async loop() {
+    this.running = true;
+    for (;;) await this.script(this);
+  }
+
+  wait(ms) {
+    return new Promise((resolve) => {
+      this.pending = { resolve, left: ms, at: 0 };
+      if (this.playing) this.arm();
+    });
+  }
+
+  arm() {
+    const p = this.pending;
+    if (!p || this.timer) return;
+    p.at = performance.now();
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.pending = null;
+      p.resolve();
+    }, p.left);
+  }
+
+  halt() {
+    if (!this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = null;
+    this.pending.left -= performance.now() - this.pending.at;
+  }
+
+  el(name) {
+    return $(`[data-el="${name}"]`, this.stage);
+  }
+  set(name, value = '') {
+    this.stage.setAttribute(`data-${name}`, value);
+  }
+  unset(...names) {
+    names.forEach((n) => this.stage.removeAttribute(`data-${n}`));
+  }
+  size() {
+    const s = parseFloat(this.stage.style.getPropertyValue('--s')) || 1;
+    return { s, w: parseFloat(this.stage.style.getPropertyValue('--w')), h: parseFloat(this.stage.style.getPropertyValue('--h')) };
+  }
+
+  /** Where an element's middle sits, in the stage's own unscaled pixels. */
+  point(target) {
+    const el = typeof target === 'string' ? this.el(target) : target;
+    const { s } = this.size();
+    const r = el.getBoundingClientRect();
+    const o = this.stage.getBoundingClientRect();
+    return [(r.left - o.left + r.width / 2) / s, (r.top - o.top + r.height / 2) / s];
+  }
+  place(x, y, ms) {
+    const c = this.el('cursor');
+    c.style.setProperty('--move', `${ms}ms`);
+    // the arrow's tip is about 4px in from the svg corner
+    c.style.setProperty('--cx', `${x - 4}px`);
+    c.style.setProperty('--cy', `${y - 3}px`);
+  }
+  async move(target, ms = 900) {
+    const [x, y] = Array.isArray(target) ? target : this.point(target);
+    this.place(x, y, ms);
+    await this.wait(ms + 60);
+  }
+  async click(name) {
+    const c = this.el('cursor');
+    c.classList.remove('click');
+    void c.offsetWidth;
+    c.classList.add('click');
+    const t = name && this.el(name);
+    t?.classList.add('press');
+    await this.wait(260);
+    t?.classList.remove('press');
+  }
+  async count(el, from, to, ms, fmt = String) {
+    const steps = Math.max(1, Math.round(ms / 40));
+    for (let i = 1; i <= steps; i++) {
+      el.textContent = fmt(Math.round(from + ((to - from) * i) / steps));
+      await this.wait(ms / steps);
+    }
+  }
+  async type(el, text, perSecond = 30) {
+    for (let i = 1; i <= text.length; i++) {
+      el.textContent = text.slice(0, i);
+      await this.wait(1000 / perSecond);
+    }
+  }
+  async fadeOut() {
+    this.stage.classList.add('fade');
+    await this.wait(500);
   }
 }
 
-renderSource();
+/* ---------- Job tracker: one card moves Saved → Applied → Interview ---------- */
 
-if (reducedMotion) {
-  showFinal(jobs[0]);
-} else {
-  runDemo();
+function boardCounts(board) {
+  $$('.col', board).forEach((col) => {
+    $('[data-count]', col).textContent = String($$('.bcard', col).length);
+  });
 }
+
+async function moveCard(c, card, colName) {
+  const { s } = c.size();
+  const col = $(`[data-col="${colName}"]`, c.stage);
+  const first = card.getBoundingClientRect();
+  col.insertBefore(card, $('.col-h', col).nextSibling);
+  const last = card.getBoundingClientRect();
+  // the stage is scaled, so screen pixels are turned back into its own pixels
+  const dx = (first.left - last.left) / s;
+  const dy = (first.top - last.top) / s;
+  card.classList.add('lifted');
+  card.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 12}px) rotate(-1.5deg)`, offset: 0.5 },
+      { transform: 'none' },
+    ],
+    { duration: 900, easing: 'cubic-bezier(.45,0,.2,1)' },
+  );
+  await c.wait(920);
+  card.classList.remove('lifted');
+  boardCounts(c.el('board'));
+}
+
+const boardDemo = {
+  setup(c) {
+    c.initial = c.el('board').innerHTML;
+  },
+  poster(c) {
+    c.el('board').innerHTML = c.initial;
+  },
+  async script(c) {
+    const board = c.el('board');
+    board.innerHTML = c.initial;
+    board.style.opacity = '';
+    await c.wait(1600);
+    const card = $('[data-card="move"]', board);
+    await moveCard(c, card, 'applied');
+    await c.wait(1800);
+    await moveCard(c, card, 'interview');
+    await c.wait(3000);
+    board.style.transition = 'opacity .4s';
+    board.style.opacity = '0';
+    await c.wait(450);
+  },
+};
+
+/* ---------- Website Watcher ---------- */
+
+function watcherReset(c) {
+  c.unset('found', 'form');
+  c.stage.classList.remove('fade');
+  c.el('role-count').textContent = '0';
+  c.el('watch-text').textContent = 'Watching · checked 2 min ago';
+  c.el('watching').classList.remove('busy');
+  ['n1', 'n2', 'n3'].forEach((n) => c.el(n).classList.remove('in'));
+  c.el('f-name').textContent = '';
+  c.el('f-mail').textContent = '';
+  c.el('f-file').classList.remove('in');
+  c.el('captcha').classList.remove('done');
+  c.el('apply-btn').classList.remove('ready');
+  c.place(380, 470, 0);
+}
+
+const watcherDemo = {
+  poster(c) {
+    watcherReset(c);
+    c.set('found');
+    c.set('form');
+    c.el('role-count').textContent = '1';
+    c.el('watch-text').textContent = 'New role found';
+    c.el('f-name').textContent = c.el('f-name').dataset.text;
+    c.el('f-mail').textContent = c.el('f-mail').dataset.text;
+    c.el('f-file').classList.add('in');
+    c.el('captcha').classList.add('done');
+    c.el('apply-btn').classList.add('ready');
+  },
+  async script(c) {
+    watcherReset(c);
+    await c.wait(1500);
+    c.el('watching').classList.add('busy');
+    c.el('watch-text').textContent = 'Checking now…';
+    await c.wait(1300);
+    c.el('watching').classList.remove('busy');
+    c.el('watch-text').textContent = 'New role found';
+    c.set('found');
+    c.el('role-count').textContent = '1';
+    await c.wait(1000);
+    for (const n of ['n1', 'n2', 'n3']) {
+      c.el(n).classList.add('in');
+      await c.wait(650);
+    }
+    await c.wait(1900);
+    ['n1', 'n2', 'n3'].forEach((n) => c.el(n).classList.remove('in'));
+    await c.wait(350);
+    c.set('form');
+    await c.wait(700);
+    await c.type(c.el('f-name'), c.el('f-name').dataset.text, 26);
+    await c.type(c.el('f-mail'), c.el('f-mail').dataset.text, 34);
+    c.el('f-file').classList.add('in');
+    await c.wait(600);
+    await c.move($('.captcha .box', c.stage), 900);
+    await c.click();
+    c.el('captcha').classList.add('done');
+    await c.wait(700);
+    await c.move('apply-btn', 800);
+    c.el('apply-btn').classList.add('ready');
+    await c.wait(2600);
+    await c.fadeOut();
+  },
+};
+
+/* ---------- Start ---------- */
+
+const DEMOS = { board: boardDemo, watcher: watcherDemo };
+$$('[data-demo]').forEach((root) => {
+  const demo = DEMOS[root.dataset.demo];
+  if (demo) new Player(root, demo);
+});

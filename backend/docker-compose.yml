@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fastcv
+    ports: ['${POSTGRES_PORT:-5432}:5432']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 3s
+      retries: 20
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    ports: ['${RABBITMQ_PORT:-5699}:5672']
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 5s
+      retries: 30
+  app:
+    profiles: ['app']
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      DB_URI: postgres://postgres:postgres@postgres:5432/fastcv
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+    ports: ['${PORT:-8080}:8080']
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
