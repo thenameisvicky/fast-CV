@@ -1,431 +1,760 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>fast-CV: Tailor Your Resume to Any Job Description with AI (Free)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JumpJob: tailor your resume to every job you apply for</title>
     <meta
       name="description"
-      content="fast-CV is a free, open-source AI resume tailor. Open a job posting, click the browser extension, and get your existing resume tailored to that job description in your own format, on one page, without invented skills."
+      content="JumpJob rewrites the resume you already have to match each job description, checks every line against your original, and tracks where you applied. Free with your own key or a local model; Go and Pro add managed AI."
     />
-    <link rel="canonical" href="https://fastcv.tokenly.in/" />
+    <link rel="canonical" href="https://www.jumpjob.in/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="author" content="Tokenly" />
-    <meta name="theme-color" content="#fafaf9" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark light" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="fast-CV by Tokenly" />
+    <meta property="og:site_name" content="JumpJob" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="https://fastcv.tokenly.in/" />
-    <meta property="og:title" content="fast-CV: Tailor your resume to any job description" />
-    <meta property="og:description" content="Open a job, click once, get the resume you already have tailored to it. Cited, verified, one page. Free and open source." />
-    <meta property="og:image" content="https://fastcv.tokenly.in/og-image.png" />
+    <meta property="og:url" content="https://www.jumpjob.in/" />
+    <meta property="og:title" content="JumpJob: your resume, tailored to every job" />
+    <meta property="og:description" content="Rewrites the resume you already have for each job, checks every line against the original, and tracks where you applied." />
+    <meta property="og:image" content="https://www.jumpjob.in/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="fast-CV: tailor your resume to any job description, without inventing anything" />
+    <meta property="og:image:alt" content="The JumpJob dashboard" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="fast-CV: Tailor your resume to any job description" />
-    <meta name="twitter:description" content="Free, open-source AI resume tailor. Your format, one page, nothing invented." />
-    <meta name="twitter:image" content="https://fastcv.tokenly.in/og-image.png" />
+    <meta name="twitter:title" content="JumpJob: your resume, tailored to every job" />
+    <meta name="twitter:description" content="Rewrites the resume you already have for each job and tracks where you applied." />
+    <meta name="twitter:image" content="https://www.jumpjob.in/og-image.png" />
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://tokenly.in/#org",
-          "name": "Tokenly",
-          "url": "https://tokenly.in/",
-          "logo": "https://fastcv.tokenly.in/logo.png",
-          "sameAs": ["https://github.com/thenameisvicky"]
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://fastcv.tokenly.in/#website",
-          "url": "https://fastcv.tokenly.in/",
-          "name": "fast-CV",
-          "alternateName": ["fastCV", "Fast CV"],
-          "publisher": { "@id": "https://tokenly.in/#org" }
-        },
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://fastcv.tokenly.in/#app",
-          "name": "fast-CV",
-          "alternateName": ["fastCV", "Fast CV"],
-          "description": "A free, open-source browser extension that tailors your existing resume to the job description you are viewing, in your own format, on one page, without inventing skills, employers or numbers.",
-          "url": "https://fastcv.tokenly.in/",
-          "applicationCategory": "BusinessApplication",
-          "applicationSubCategory": "Resume tailoring",
-          "operatingSystem": "Chrome, Brave, Firefox (Windows, macOS, Linux)",
-          "isAccessibleForFree": true,
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-          "featureList": [
-            "Tailors your existing resume to a job description",
-            "Every rewritten bullet cites its source bullet",
-            "Flags any tool, name or number not in your resume",
-            "Keeps your own resume format on one page",
-            "Lists skills the job wants that you lack, separately",
-            "Runs locally with Ollama or with your own Gemini, OpenAI or Anthropic key",
-            "Editable preview and PDF download"
-          ],
-          "sameAs": ["https://github.com/thenameisvicky/fast-resume"],
-          "publisher": { "@id": "https://tokenly.in/#org" }
-        }
-      ]
-    }
-    </script>
-    <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Is fast-CV a resume builder?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Not in the usual sense. A resume builder starts you from a blank template. fast-CV starts from the resume you already have and tailors it to each job description, keeping your own layout and fonts. If you don't have a resume yet, write one first with any builder or editor, then use fast-CV to tailor it for every application."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is fast-CV free?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. fast-CV is free and open source. You can run it fully offline with Ollama at no cost, or use your own Gemini, OpenAI or Anthropic API key, which those providers bill you for directly."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Will it add skills or experience I don't have?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Every rewritten bullet must cite the bullet it came from, or your original wording is restored. Any tool, name or number that isn't in your resume is highlighted for you to check, and skills can only be re-ordered, never added. Skills the job asks for that you lack are listed separately, outside the resume."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does it work with LinkedIn and other job sites?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. The extension reads the job description from the page you're on — LinkedIn, Indeed, Greenhouse, Lever, Workday, Ashby or a company careers page. If it picks the wrong text, paste the job description in yourself."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Which browsers does it support?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Chrome, Brave and Firefox on Windows, macOS and Linux."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is my resume private?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Your resume and the job description are processed by a small server on your own computer. With Ollama, nothing leaves your machine. With an API key, the text goes only to the provider you chose."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is the tailored resume ATS-friendly?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "fast-CV keeps the structure of your original resume, so a resume that parses well in an applicant tracking system stays that way. It re-orders and re-words content toward the job's own terms, using only what you actually wrote, and outputs a one-page text-based PDF."
-      }
-    }
-  ]
-}
-    </script>
-    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" href="logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="index.css" />
     <script>
-      document.documentElement.classList.add("js");
+      // before first paint, so a saved light theme never flashes dark
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <script src="index.js" defer></script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.jumpjob.in/#org",
+            "name": "Tokenly",
+            "url": "https://www.jumpjob.in/",
+            "logo": "https://www.jumpjob.in/logo.png",
+            "email": "b@jumpjob.in"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.jumpjob.in/#website",
+            "url": "https://www.jumpjob.in/",
+            "name": "JumpJob",
+            "publisher": { "@id": "https://www.jumpjob.in/#org" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://www.jumpjob.in/#app",
+            "name": "JumpJob",
+            "description": "Tailors the resume you already have to each job description, checks every rewritten line against your original, and tracks your applications. Works on the web and as a browser extension.",
+            "url": "https://www.jumpjob.in/",
+            "image": "https://www.jumpjob.in/og-image.png",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Resume tailoring",
+            "operatingSystem": "Web, Chrome, Brave, Firefox",
+            "publisher": { "@id": "https://www.jumpjob.in/#org" }
+          }
+        ]
+      }
     </script>
   </head>
   <body>
-    <div class="backdrop" aria-hidden="true">
-      <canvas id="bg"></canvas>
-      <div class="grid"></div>
-    </div>
+    <!-- icons: the lucide shapes the dashboard uses -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+        <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></symbol>
+        <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 3 8.5 8.5 3 10l5.5 1.5L10 17l1.5-5.5L17 10l-5.5-1.5L10 3Z" /><path d="M19 15v4M17 17h4" /></symbol>
+        <symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 7v7M12 7v4M16 7v9" /></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7l-4-4Z" /><path d="M14 3v4h4M9 13h6M9 17h6" /></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></symbol>
+        <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></symbol>
+        <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></symbol>
+        <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" /></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></symbol>
+        <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" /></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2Z" /><path d="M10 21h4" /></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 9 19.4L4 20Z" /></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7L7 5Z" /></symbol>
+        <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M19 11h-1.5a1.5 1.5 0 0 1 0-3H19V5a1 1 0 0 0-1-1h-3v1.5a1.5 1.5 0 0 1-3 0V4H9a1 1 0 0 0-1 1v3H6.5a1.5 1.5 0 0 0 0 3H8v3H6.5a1.5 1.5 0 0 0 0 3H8v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3h-1.5a1.5 1.5 0 0 1 0-3H19v-3Z" /></symbol>
+        <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4.2 3 6.7 2.6-1.2-3-6.6H18L5 3Z" /></symbol>
+      </defs>
+    </svg>
 
-    <header class="nav">
-      <div class="brand">
-        <a class="logo" href="#top" aria-label="fast-CV home">
-          <span class="logo-mark"></span>
-          fast-CV
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" data-open="false">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="JumpJob home">
+          <img src="logo-48.webp" width="28" height="24" alt="" />
+          <span>JumpJob</span>
         </a>
-      </div>
-      <nav class="nav-links">
-        <a href="#how">How it works</a>
-        <a href="#features">Guarantees</a>
-        <a href="#compare">vs builders</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-      <div class="nav-actions">
-        <a class="btn btn-small nav-github" href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">GitHub</a>
-        <button id="menuToggle" class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
-          <span class="menu-lines"><span></span><span></span></span>
-        </button>
+        <nav class="nav-links" id="nav-links" aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="#extension">Extension</a>
+          <a href="#watcher">Watcher</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+            <svg class="i only-dark" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="i only-light" aria-hidden="true"><use href="#i-moon" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="mailto:b@jumpjob.in?subject=JumpJob%20waitlist&amp;body=Hi%2C%20please%20add%20me%20to%20the%20JumpJob%20waitlist.%0A%0ABrowser%3A%20">Join the waitlist</a>
+          <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+            <svg class="i" aria-hidden="true"><use href="#i-menu" /></svg>
+          </button>
+        </div>
       </div>
     </header>
 
-    <nav id="mobileMenu" class="mobile-menu" aria-label="Mobile">
-      <a href="#how">How it works</a>
-      <a href="#features">Guarantees</a>
-      <a href="#compare">vs builders</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-
-    <main id="top">
-      <section class="hero">
-        <div class="hero-copy">
-          <h1 class="load-in" style="--d: 0ms">Tailor your resume to <span class="accent">any job description</span>, in one click.</h1>
-          <p class="lead load-in" style="--d: 200ms">
-            fast&#8209;CV is a free, open-source AI resume tailor for your browser. Open a job
-            posting, click once, and the resume you already have is re-angled to match it —
-            in your own format, on one page, editable and ready to download as a PDF.
-            Every line is cited back to what you actually wrote.
+    <main id="main">
+      <!-- ============ Hero ============ -->
+      <section class="hero" id="top">
+        <div class="wrap">
+          <h1 class="load">Your resume, tailored to every job you apply for.</h1>
+          <p class="lede load" style="--d: 80ms">
+            Paste a job description, or open it in your browser. JumpJob rewrites the resume you already have to match it, checks every line against your original, and keeps track of where you applied.
           </p>
-          <div class="hero-cta load-in" style="--d: 300ms">
-            <a class="btn btn-primary" href="#how">See how it works</a>
-            <a class="btn btn-ghost" href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">
-              View source
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
-            </a>
+          <div class="cta-row load" style="--d: 160ms">
+            <a class="btn btn-primary btn-lg" href="mailto:b@jumpjob.in?subject=JumpJob%20waitlist&amp;body=Hi%2C%20please%20add%20me%20to%20the%20JumpJob%20waitlist.%0A%0ABrowser%3A%20">Join the waitlist</a>
+            <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
+          </div>
+          <p class="fineprint load" style="--d: 220ms">Free with your own API key or a local model. Managed AI on Go and Pro.</p>
+        </div>
+
+        <!-- The Overview page of the dashboard, with mock data -->
+        <div class="wrap-wide shot-wrap load" style="--d: 300ms">
+          <figure class="shot" aria-label="The JumpJob dashboard: overview of crafted resumes, applications by status and recent applications">
+            <div class="stage-wrap" data-w="1240" data-h="780" data-nw="440" data-nh="760">
+              <div class="stage" aria-hidden="true">
+                <div class="app">
+                  <aside class="side">
+                    <div class="side-logo"><img src="logo-48.webp" width="28" height="24" alt="" /><b>JumpJob</b></div>
+                    <p class="side-h">Work</p>
+                    <span class="side-item on"><svg class="i"><use href="#i-overview" /></svg>Overview</span>
+                    <span class="side-item"><svg class="i"><use href="#i-sparkles" /></svg>Craft</span>
+                    <span class="side-item"><svg class="i"><use href="#i-kanban" /></svg>Job tracker</span>
+                    <span class="side-item"><svg class="i"><use href="#i-file" /></svg>Resumes</span>
+                    <p class="side-h">Account</p>
+                    <span class="side-item"><svg class="i"><use href="#i-settings" /></svg>Settings</span>
+                    <span class="side-item"><svg class="i"><use href="#i-card" /></svg>Plan and credits</span>
+                    <div class="side-user">
+                      <span class="avatar">AR</span>
+                      <span class="who"><b>Aditi Rao</b><small>aditi@example.com</small></span>
+                      <svg class="i dim"><use href="#i-logout" /></svg>
+                    </div>
+                  </aside>
+                  <div class="inset">
+                    <div class="topbar">
+                      <span class="ibtn"><svg class="i"><use href="#i-panel" /></svg></span>
+                      <span class="grow"></span>
+                      <span class="badge">86 credits</span>
+                      <span class="ibtn ghost"><svg class="i only-dark"><use href="#i-sun" /></svg><svg class="i only-light"><use href="#i-moon" /></svg></span>
+                    </div>
+                    <div class="content">
+                      <div class="ph">
+                        <b class="ph-title">Overview</b>
+                        <span class="pbtn"><svg class="i"><use href="#i-plus" /></svg>Craft a resume</span>
+                      </div>
+                      <div class="stats">
+                        <div class="acard stat"><p class="row-b"><b>Crafted</b><svg class="i dim"><use href="#i-file" /></svg></p><p class="num">14</p><small>Resumes made for a job</small></div>
+                        <div class="acard stat"><p class="row-b"><b>In progress</b><svg class="i dim"><use href="#i-calendar" /></svg></p><p class="num">5</p><small>Applied or interviewing</small></div>
+                        <div class="acard stat"><p class="row-b"><b>Companies</b><svg class="i dim"><use href="#i-building" /></svg></p><p class="num">11</p><small>Across your applications</small></div>
+                        <div class="acard stat"><p class="row-b"><b>Credits left</b><svg class="i dim"><use href="#i-card" /></svg></p><p class="num">86</p><small>Resets 1 Jan 2027</small></div>
+                      </div>
+                      <div class="two">
+                        <div class="acard">
+                          <b class="ctitle">Applications by status</b>
+                          <ul class="bars">
+                            <li><span>Saved</span><i><em style="width: 100%"></em></i><b>6</b></li>
+                            <li><span>Applied</span><i><em style="width: 50%"></em></i><b>3</b></li>
+                            <li><span>Interview</span><i><em style="width: 33%"></em></i><b>2</b></li>
+                            <li><span>Offer</span><i><em style="width: 17%"></em></i><b>1</b></li>
+                            <li><span>Rejected</span><i><em style="width: 33%"></em></i><b>2</b></li>
+                          </ul>
+                        </div>
+                        <div class="acard setup">
+                          <b class="ctitle">Setup</b>
+                          <ul>
+                            <li><span class="tick"><svg class="i"><use href="#i-check" /></svg></span>Add your resume<small>Done</small></li>
+                            <li><span class="tick"><svg class="i"><use href="#i-check" /></svg></span>Choose your model<small>Done</small></li>
+                            <li><span class="tick"><svg class="i"><use href="#i-check" /></svg></span>Craft your first resume<small>Done</small></li>
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="acard">
+                        <b class="ctitle">Recent applications</b>
+                        <table class="tbl">
+                          <thead><tr><th>Role</th><th>Company</th><th class="c-date">Date</th><th class="c-mode">Run with</th><th>Status</th></tr></thead>
+                          <tbody>
+                            <tr><td>Frontend Engineer</td><td>Northwind Labs</td><td class="c-date">12 Dec 2026</td><td class="c-mode"><span class="badge">Managed</span></td><td><span class="sel">Applied</span></td></tr>
+                            <tr><td>Platform Engineer</td><td>Acme Cloud</td><td class="c-date">11 Dec 2026</td><td class="c-mode"><span class="badge">Own key</span></td><td><span class="sel">Saved</span></td></tr>
+                            <tr><td>React Developer</td><td>Orbit</td><td class="c-date">9 Dec 2026</td><td class="c-mode"><span class="badge">Local</span></td><td><span class="sel">Interview</span></td></tr>
+                            <tr><td>Software Engineer</td><td>Kite</td><td class="c-date">2 Dec 2026</td><td class="c-mode"><span class="badge">Managed</span></td><td><span class="sel">Interview</span></td></tr>
+                            <tr><td>UI Engineer</td><td>Lumen</td><td class="c-date">28 Nov 2026</td><td class="c-mode"><span class="badge">Own key</span></td><td><span class="sel">Offer</span></td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ How it works ============ -->
+      <section class="section" id="how">
+        <div class="wrap">
+          <h2 class="reveal">How it works</h2>
+          <p class="sub reveal">Three steps, all in the dashboard. A resume takes about a minute.</p>
+        </div>
+
+        <!-- Step 1: Craft -->
+        <div class="wrap-wide step-row">
+          <div class="step-text reveal">
+            <span class="step-n">1</span>
+            <div>
+              <h3>Paste the job, pick your resume</h3>
+              <p>Start from the resume you already have. JumpJob reads the job description, finds what it asks for, and writes a version of your resume for that role.</p>
+            </div>
+          </div>
+          <div class="step-shot reveal">
+          <figure class="shot" aria-label="The Craft page: a job description on the left, and the resume, model and job link options on the right">
+            <div class="stage-wrap" data-w="960" data-h="620" data-nw="440" data-nh="720">
+              <div class="stage" aria-hidden="true">
+                <div class="app mini">
+                  <aside class="side slim">
+                    <div class="side-logo"><img src="logo-48.webp" width="28" height="24" alt="" /></div>
+                    <span class="side-item"><svg class="i"><use href="#i-overview" /></svg></span>
+                    <span class="side-item on"><svg class="i"><use href="#i-sparkles" /></svg></span>
+                    <span class="side-item"><svg class="i"><use href="#i-kanban" /></svg></span>
+                    <span class="side-item"><svg class="i"><use href="#i-file" /></svg></span>
+                  </aside>
+                  <div class="inset">
+                    <div class="topbar">
+                      <span class="ibtn"><svg class="i"><use href="#i-panel" /></svg></span>
+                      <span class="grow"></span>
+                      <span class="badge">86 credits</span>
+                    </div>
+                    <div class="content">
+                      <div class="ph"><span><b class="ph-title">Craft a resume</b><small class="dim">Paste the job description</small></span></div>
+                      <div class="craft">
+                        <div class="acard">
+                          <b class="ctitle">Job description</b>
+                          <div class="textarea">
+                            <p><b>Frontend Engineer, Northwind Labs</b></p>
+                            <p>Remote, India · Full-time</p>
+                            <p>What you will do: build product UI in React and TypeScript on Next.js. Grow our design system with Tailwind CSS. Own performance and Core Web Vitals across the app. Make every flow meet accessibility standards.</p>
+                            <p>You have: 3+ years with REST APIs and Node.js. GraphQL, Playwright tests and CI/CD. Experience mentoring junior engineers.</p>
+                          </div>
+                          <small class="dim">2,841 of 20,000 characters</small>
+                        </div>
+                        <div class="acard">
+                          <b class="ctitle">Options</b>
+                          <p class="lbl">Resume</p>
+                          <span class="sel">Base resume</span>
+                          <p class="lbl">Model</p>
+                          <span class="sel">Standard · 1 credit</span>
+                          <p class="lbl">Job link (optional)</p>
+                          <span class="input">https://careers.northwind.example/jobs/frontend</span>
+                          <div class="mini-sheet">
+                            <b>Aditi Rao</b>
+                            <small>Frontend Developer, Bluefin · 2022 to now</small>
+                            <i></i><i></i><i class="s"></i><i></i><i class="s"></i>
+                          </div>
+                          <span class="pbtn full"><svg class="i"><use href="#i-sparkles" /></svg>Craft resume</span>
+                          <small class="dim center">86 credits left</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
           </div>
         </div>
 
-        <div class="hero-visual load-in" style="--d: 450ms">
-          <div class="job">
-            <span class="job-host" id="jobHost">jobs.example.com</span>
-            <span class="job-title" id="jobTitle">AI Engineer, Retrieval</span>
-          </div>
-
-          <article class="paper" id="paper" aria-label="Example resume being tailored">
-            <p class="paper-name">Alex Rivera</p>
-            <p class="paper-contact">alex@example.com · github.com/alexr · Bengaluru</p>
-            <span class="paper-rule">Experience</span>
-            <div class="paper-role"><span><b>Software Engineer</b>, Northwind Labs</span><em>2022 – Present</em></div>
-            <ul class="bullets" id="bullets"></ul>
-            <span class="paper-rule">Skills</span>
-            <p class="skills" id="skills"></p>
-          </article>
-
-          <div class="status-card">
-            <div class="status-head">
-              <span class="live-dot"></span>
-              <span id="demoState">Reading job post</span>
+        <!-- Step 2: Result -->
+        <div class="wrap-wide step-row flip">
+          <div class="step-text reveal">
+            <span class="step-n">2</span>
+            <div>
+              <h3>See what matched, and what changed</h3>
+              <p>Each resume opens next to its keyword match and truth check. A line it could not back with your original is replaced by your original line. Edit anything, then download a one-page PDF.</p>
             </div>
-            <ul class="checks" id="checks">
-              <li data-check="cited"><span>Bullets cited</span><span class="check-value">—</span></li>
-              <li data-check="unattested"><span>Unattested terms</span><span class="check-value">—</span></li>
-              <li data-check="added"><span>Skills added</span><span class="check-value">—</span></li>
-              <li data-check="pages"><span>Pages</span><span class="check-value">—</span></li>
-              <li data-check="gaps" class="gaps"><span>Gaps, kept out</span><span class="check-value">—</span></li>
+          </div>
+          <div class="step-shot reveal">
+          <figure class="shot" aria-label="A crafted resume: the PDF preview, with the keywords found and missing, and the truth check counts beside it">
+            <div class="stage-wrap" data-w="960" data-h="700" data-nw="440" data-nh="900">
+              <div class="stage" aria-hidden="true">
+                <div class="app mini">
+                  <aside class="side slim">
+                    <div class="side-logo"><img src="logo-48.webp" width="28" height="24" alt="" /></div>
+                    <span class="side-item"><svg class="i"><use href="#i-overview" /></svg></span>
+                    <span class="side-item"><svg class="i"><use href="#i-sparkles" /></svg></span>
+                    <span class="side-item on"><svg class="i"><use href="#i-kanban" /></svg></span>
+                    <span class="side-item"><svg class="i"><use href="#i-file" /></svg></span>
+                  </aside>
+                  <div class="inset">
+                    <div class="topbar">
+                      <span class="ibtn"><svg class="i"><use href="#i-panel" /></svg></span>
+                      <span class="grow"></span>
+                      <span class="badge">85 credits</span>
+                    </div>
+                    <div class="content">
+                      <div class="ph">
+                        <span><b class="ph-title">Frontend Engineer</b><small class="dim">Northwind Labs · 12 Dec 2026</small></span>
+                        <span class="actions">
+                          <span class="gbtn hide-n"><svg class="i"><use href="#i-left" /></svg>Tracker</span>
+                          <span class="sel">Applied</span>
+                          <span class="obtn hide-n">Edit</span>
+                          <span class="pbtn"><svg class="i"><use href="#i-download" /></svg>Download PDF</span>
+                        </span>
+                      </div>
+                      <div class="result">
+                        <div class="acard preview">
+                          <b class="ctitle">Preview</b>
+                          <div class="paper">
+                            <p class="cv-name">Aditi Rao</p>
+                            <p class="cv-contact">Bengaluru · aditi@example.com · github.com/aditi-rao</p>
+                            <p class="cv-h">Experience</p>
+                            <p class="cv-role"><b>Frontend Developer</b>, Bluefin <span>2022 to now</span></p>
+                            <ul class="cv-list">
+                              <li>Built a React and TypeScript design system adopted by 6 product teams.</li>
+                              <li>Migrated the marketing site to Next.js; improved performance, load time 4.1s to 1.6s.</li>
+                              <li>Led accessibility fixes in checkout: screen reader and keyboard support end to end.</li>
+                              <li>Set up CI/CD for the web apps with preview deploys on every pull request.</li>
+                            </ul>
+                            <p class="cv-role"><b>Software Engineer</b>, Quill <span>2020 to 2022</span></p>
+                            <ul class="cv-list">
+                              <li>Built REST APIs in Node.js for the billing and accounts pages.</li>
+                              <li>Moved the admin app to Tailwind CSS and shared components.</li>
+                            </ul>
+                            <p class="cv-h">Skills</p>
+                            <p class="cv-skills">React, TypeScript, Next.js, Tailwind CSS, Node.js, REST APIs, CI/CD</p>
+                          </div>
+                        </div>
+                        <div class="aside">
+                          <div class="acard">
+                            <b class="ctitle">Keywords</b>
+                            <small class="dim">11 of 14 found in your resume</small>
+                            <div class="chips">
+                              <span>React</span><span>TypeScript</span><span>Next.js</span><span>design system</span><span>Tailwind CSS</span><span>performance</span><span>Core Web Vitals</span><span>accessibility</span><span>REST APIs</span><span>Node.js</span><span>CI/CD</span>
+                              <span class="dash">Missing: GraphQL</span><span class="dash">Missing: Playwright</span><span class="dash">Missing: mentoring</span>
+                            </div>
+                          </div>
+                          <div class="acard">
+                            <b class="ctitle">Truth check</b>
+                            <dl class="dl">
+                              <div><dt>Claims checked</dt><dd>18</dd></div>
+                              <div><dt>Rejected and restored</dt><dd>2</dd></div>
+                              <div><dt>Flagged for you</dt><dd>1</dd></div>
+                            </dl>
+                          </div>
+                          <div class="acard">
+                            <b class="ctitle">Made with</b>
+                            <p>Managed · Standard</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          </div>
+        </div>
+
+        <!-- Step 3: Tracker -->
+        <div class="wrap-wide step-row">
+          <div class="step-text reveal">
+            <span class="step-n">3</span>
+            <div>
+              <h3>Keep track of every application</h3>
+              <p>Every resume you craft lands on your board. Move it from Saved to Applied to Interview as things happen, and open the exact resume you sent at any time.</p>
+            </div>
+          </div>
+          <div class="step-shot reveal">
+          <figure class="shot" data-demo="board" aria-label="The job tracker: applications in Saved, Applied, Interview, Offer and Rejected columns">
+            <div class="stage-wrap" data-w="960" data-h="520" data-nw="440" data-nh="560">
+              <div class="stage" aria-hidden="true">
+                <div class="app mini">
+                  <aside class="side slim">
+                    <div class="side-logo"><img src="logo-48.webp" width="28" height="24" alt="" /></div>
+                    <span class="side-item"><svg class="i"><use href="#i-overview" /></svg></span>
+                    <span class="side-item"><svg class="i"><use href="#i-sparkles" /></svg></span>
+                    <span class="side-item on"><svg class="i"><use href="#i-kanban" /></svg></span>
+                    <span class="side-item"><svg class="i"><use href="#i-file" /></svg></span>
+                  </aside>
+                  <div class="inset">
+                    <div class="topbar">
+                      <span class="ibtn"><svg class="i"><use href="#i-panel" /></svg></span>
+                      <span class="grow"></span>
+                      <span class="badge">86 credits</span>
+                    </div>
+                    <div class="content">
+                      <div class="ph"><b class="ph-title">Job tracker</b><span class="seg2"><span class="on">Board</span><span>Table</span></span></div>
+                      <div class="board" data-el="board">
+                        <div class="col" data-col="saved">
+                          <p class="col-h">Saved <span class="badge" data-count>2</span></p>
+                          <div class="bcard" data-card="move"><p class="row-b"><b>Platform Engineer</b><svg class="i dim"><use href="#i-grip" /></svg></p><small>Acme Cloud</small><p class="bmeta"><span class="badge">Own key</span>11 Dec</p></div>
+                          <div class="bcard"><p class="row-b"><b>Data Engineer</b><svg class="i dim"><use href="#i-grip" /></svg></p><small>Fieldnote</small><p class="bmeta"><span class="badge">Managed</span>10 Dec</p></div>
+                          <p class="drop">Drop here</p>
+                        </div>
+                        <div class="col" data-col="applied">
+                          <p class="col-h">Applied <span class="badge" data-count>1</span></p>
+                          <div class="bcard"><p class="row-b"><b>Frontend Engineer</b><svg class="i dim"><use href="#i-grip" /></svg></p><small>Northwind Labs</small><p class="bmeta"><span class="badge">Managed</span>12 Dec</p></div>
+                          <p class="drop">Drop here</p>
+                        </div>
+                        <div class="col" data-col="interview">
+                          <p class="col-h">Interview <span class="badge" data-count>2</span></p>
+                          <div class="bcard"><p class="row-b"><b>React Developer</b><svg class="i dim"><use href="#i-grip" /></svg></p><small>Orbit</small><p class="bmeta"><span class="badge">Local</span>9 Dec</p></div>
+                          <div class="bcard"><p class="row-b"><b>Software Engineer</b><svg class="i dim"><use href="#i-grip" /></svg></p><small>Kite</small><p class="bmeta"><span class="badge">Managed</span>2 Dec</p></div>
+                          <p class="drop">Drop here</p>
+                        </div>
+                        <div class="col" data-col="offer">
+                          <p class="col-h">Offer <span class="badge" data-count>1</span></p>
+                          <div class="bcard"><p class="row-b"><b>UI Engineer</b><svg class="i dim"><use href="#i-grip" /></svg></p><small>Lumen</small><p class="bmeta"><span class="badge">Own key</span>28 Nov</p></div>
+                          <p class="drop">Drop here</p>
+                        </div>
+                        <div class="col" data-col="rejected">
+                          <p class="col-h">Rejected <span class="badge" data-count>0</span></p>
+                          <p class="drop">Nothing here</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Extension ============ -->
+      <section class="section" id="extension">
+        <div class="wrap-wide step-row flip">
+          <div class="step-text reveal">
+            <h2>Or do it right from the job post.</h2>
+            <p>The browser extension brings the same crafting to any job page, without copy and paste.</p>
+            <ol class="marked">
+              <li><span class="mk">1</span><span><b>Pin it to your toolbar.</b> Open JumpJob from the toolbar on any tab.</span></li>
+              <li><span class="mk">2</span><span><b>Click the round button.</b> It sits in the bottom-left corner of the page you are on.</span></li>
+              <li><span class="mk">3</span><span><b>Craft in the panel.</b> It reads the job from the page and writes your resume there. The result also lands in your dashboard.</span></li>
+            </ol>
+            <p class="fineprint">For Chrome, Brave and Firefox. Coming soon to the stores. Works with managed AI, your own key, or a local model.</p>
+          </div>
+          <div class="step-shot reveal">
+            <figure class="shot" aria-label="The JumpJob extension in a browser: the icon pinned in the toolbar, the round button in the corner of a job post, and the panel open with the job read from the page">
+              <div class="stage-wrap" data-w="900" data-h="680" data-nw="440" data-nh="760">
+                <div class="stage" aria-hidden="true">
+                  <div class="bx">
+                    <div class="bx-tabs">
+                      <span class="dots"><i></i><i></i><i></i></span>
+                      <span class="bx-tab on"><span class="fav">N</span>Frontend Engineer · Northwind Labs</span>
+                      <span class="bx-tab off">Your applications</span>
+                    </div>
+                    <div class="bx-bar">
+                      <span class="bx-arrows"><svg class="i"><use href="#i-left" /></svg><svg class="i flip-x"><use href="#i-left" /></svg></span>
+                      <span class="bx-url">careers.northwind.example/jobs/frontend-engineer</span>
+                      <span class="bx-ext">
+                        <svg class="i"><use href="#i-puzzle" /></svg>
+                        <span class="bx-pin"><img src="logo-48.webp" width="18" height="15" alt="" /></span>
+                        <span class="mk m1">1</span>
+                      </span>
+                    </div>
+                    <div class="bx-page">
+                      <p class="jd-meta">Northwind Labs · Engineering · Remote, India</p>
+                      <p class="jd-title">Frontend Engineer</p>
+                      <span class="jd-apply">Apply for this job</span>
+                      <p class="jd-h">What you will do</p>
+                      <ul class="jd-list">
+                        <li>Build product UI in React and TypeScript on Next.js.</li>
+                        <li>Grow our design system with Tailwind CSS.</li>
+                        <li>Own performance and Core Web Vitals across the app.</li>
+                        <li>Make every flow meet accessibility standards.</li>
+                      </ul>
+                      <p class="jd-h">You have</p>
+                      <ul class="jd-list">
+                        <li>3+ years with REST APIs and Node.js.</li>
+                        <li>GraphQL, Playwright tests and CI/CD.</li>
+                        <li>Experience mentoring junior engineers.</li>
+                      </ul>
+                    </div>
+
+                    <div class="bx-panel">
+                      <div class="xp-head"><img src="logo-48.webp" width="28" height="24" alt="" /><b>JumpJob</b><span class="xbadge">85 credits</span></div>
+                      <div class="xp-tabs"><span>Resume</span><span>Gaps &amp; ATS</span><span class="on">Craft</span><span>Tracker</span></div>
+                      <div class="xp-body">
+                        <p class="xh">Job description</p>
+                        <div class="xta">
+                          <b>Frontend Engineer · Northwind Labs</b>
+                          <span>Build product UI in React and TypeScript on Next.js. Grow our design system with Tailwind CSS. Own performance and Core Web Vitals…</span>
+                        </div>
+                        <p class="xrow"><span>2,841 / 20,000 · from page</span><b>Read from page</b></p>
+                        <p class="xseg"><span class="on">Managed</span><span>Own key</span><span>Local</span></p>
+                        <span class="xbtn">Craft resume</span>
+                        <div class="xresult">
+                          <b>Frontend Engineer</b>
+                          <span class="xmuted">Northwind Labs · 3 missing keywords · 2 claims rejected</span>
+                          <span class="xrow2"><span class="xbtn sm">Download PDF</span><span class="xobtn">Edit on the web</span></span>
+                        </div>
+                      </div>
+                      <div class="xp-foot"><span>Dashboard</span><span>Settings</span><span class="push">Log out</span></div>
+                    </div>
+                    <span class="mk m3">3</span>
+
+                    <span class="launcher"><img src="logo-96.webp" width="30" height="26" alt="" /></span>
+                    <span class="mk m2">2</span>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Website Watcher ============ -->
+      <section class="section" id="watcher">
+        <div class="wrap-wide step-row watch-row">
+          <div class="step-text reveal">
+            <h2>Hear about new roles first.</h2>
+            <p>Website Watcher keeps an eye on the careers pages you choose. When a matching role opens, it tells you, with a tailored resume ready.</p>
+            <ul class="plain">
+              <li>Alerts in the extension and by email; on Pro, WhatsApp too, as a digest.</li>
+              <li>How many pages it watches, and how often it checks, depends on your plan.</li>
+              <li>On Pro, auto-apply fills in the application with your resume. It is off until you turn it on, and you solve every captcha.</li>
             </ul>
           </div>
-        </div>
-      </section>
+          <div class="step-shot reveal">
+          <figure class="demo watch-demo" data-demo="watcher">
+            <div class="stage-wrap" data-w="480" data-h="560">
+              <div class="stage" aria-hidden="true">
+                <div class="win">
+                  <div class="win-bar">
+                    <span class="dots"><i></i><i></i><i></i></span>
+                    <span class="url">acmecloud.example/careers</span>
+                  </div>
+                  <div class="careers">
+                    <div class="w-top">
+                      <b>Acme Cloud · Careers</b>
+                      <span class="watching" data-el="watching"><svg class="i" aria-hidden="true"><use href="#i-eye" /></svg><span data-el="watch-text">Watching · checked 2 min ago</span></span>
+                    </div>
+                    <p class="w-h">Open roles (<span data-el="role-count">0</span>)</p>
+                    <div class="w-empty">No openings right now. Check back soon.</div>
+                    <div class="w-role" data-el="role">
+                      <span><b>Frontend Engineer</b><small>Remote · Full-time · Posted just now</small></span>
+                      <span class="xbadge">New</span>
+                    </div>
+                  </div>
 
-      <section class="specs reveal" aria-label="Guarantees in numbers">
-        <div class="spec"><span class="spec-value">1 page</span><span class="spec-label">Your format, fitted to A4</span></div>
-        <div class="spec"><span class="spec-value">0</span><span class="spec-label">Skills, employers or numbers invented</span></div>
-        <div class="spec"><span class="spec-value">4</span><span class="spec-label">LLM providers, local or keyed</span></div>
-        <div class="spec"><span class="spec-value">127.0.0.1</span><span class="spec-label">Server never leaves localhost</span></div>
-      </section>
+                  <div class="notes">
+                    <div class="note-card" data-el="n1"><svg class="i" aria-hidden="true"><use href="#i-mail" /></svg><span><b>New role at Acme Cloud</b><small>Email · Frontend Engineer, Remote</small></span></div>
+                    <div class="note-card" data-el="n2"><svg class="i" aria-hidden="true"><use href="#i-bell" /></svg><span><b>JumpJob extension</b><small>Acme Cloud posted Frontend Engineer</small></span></div>
+                    <div class="note-card chat" data-el="n3"><svg class="i" aria-hidden="true"><use href="#i-chat" /></svg><span><b>WhatsApp · Pro</b><small>Acme Cloud just posted Frontend Engineer. Your tailored resume is ready.</small></span></div>
+                  </div>
 
-      <section id="how" class="section">
-        <div class="section-head reveal">
-          <span class="eyebrow">How it works</span>
-          <h2>How to tailor your resume to a job description</h2>
-          <p>From job posting to PDF without leaving the tab. Every stage is small, checkable and yours to override.</p>
-        </div>
+                  <div class="apply" data-el="apply">
+                    <p class="apply-h"><b>Apply · Frontend Engineer</b><small>Filled in by auto-apply on Pro. Check it.</small></p>
+                    <p class="lbl">Full name</p>
+                    <div class="inp" data-el="f-name" data-text="Aditi Rao"></div>
+                    <p class="lbl">Email</p>
+                    <div class="inp" data-el="f-mail" data-text="aditi@example.com"></div>
+                    <p class="lbl">Resume</p>
+                    <div class="inp file" data-el="f-file"><svg class="i" aria-hidden="true"><use href="#i-file" /></svg>Aditi Rao · Acme Cloud.pdf</div>
+                    <div class="captcha" data-el="captcha"><span class="box"><svg class="i ok" aria-hidden="true"><use href="#i-check" /></svg></span>I'm not a robot<small class="push">You do this</small></div>
+                    <span class="abtn" data-el="apply-btn">Apply</span>
+                  </div>
 
-        <ol class="pipeline">
-          <li class="stage reveal">
-            <span class="stage-num">01</span>
-            <h3>Read</h3>
-            <p>The extension pulls the job description off the page — LinkedIn, a careers site, anywhere.</p>
-          </li>
-          <li class="stage reveal">
-            <span class="stage-num">02</span>
-            <h3>Tailor</h3>
-            <p>Each section is re-ordered and re-worded toward the role, using only what your resume already says.</p>
-          </li>
-          <li class="stage reveal">
-            <span class="stage-num">03</span>
-            <h3>Verify</h3>
-            <p>Every bullet must cite its source. Uncited bullets fall back to your original; unattested terms turn red.</p>
-          </li>
-          <li class="stage reveal">
-            <span class="stage-num">04</span>
-            <h3>Fit</h3>
-            <p>A compression ladder tightens spacing until it holds one page — or tells you exactly how much to cut.</p>
-          </li>
-          <li class="stage reveal">
-            <span class="stage-num">05</span>
-            <h3>Export</h3>
-            <p>Click any line to edit it, then download a PDF rendered in the same fonts and geometry as your original.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section id="features" class="section">
-        <div class="section-head reveal">
-          <span class="eyebrow">Guarantees</span>
-          <h2>An AI resume tailor that never invents experience</h2>
-          <p>Tailored, not fabricated. Enforced mechanically — not by asking the model politely.</p>
-        </div>
-
-        <div class="features">
-          <article class="feature reveal">
-            <div class="feature-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <span class="cursor" data-el="cursor"><svg aria-hidden="true"><use href="#i-cursor" /></svg></span>
+                </div>
+              </div>
             </div>
-            <h3>Cited, never invented</h3>
-            <p>Every rewritten bullet points at the bullet it came from. No citation, or too little overlap, and your original is restored.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <figcaption class="demo-cap">
+              <span>A new role opens and you get an alert. On Pro, auto-apply fills in the form; you solve the captcha.</span>
+              <button class="icon-btn demo-toggle" type="button" aria-label="Pause demo">
+                <svg class="i i-pause" aria-hidden="true"><use href="#i-pause" /></svg>
+                <svg class="i i-play" aria-hidden="true"><use href="#i-play" /></svg>
+              </button>
+            </figcaption>
+          </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ More features (from the plans) ============ -->
+      <section class="section" id="more">
+        <div class="wrap">
+          <h2 class="reveal">More for your search.</h2>
+          <p class="sub reveal">Included in Go and Pro, on top of everything above.</p>
+          <dl class="more-list reveal">
+            <div>
+              <dt>Cover letters <span class="plan-tag">Go and Pro</span></dt>
+              <dd>A short letter written from the same job and the same resume. One credit each.</dd>
             </div>
-            <h3>Your format, to the point</h3>
-            <p>Same Latin Modern fonts, same A4 page, same margins and baselines — fitted against your PDF, not approximated.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            <div>
+              <dt>Gap fixer <span class="plan-tag">Go and Pro</span></dt>
+              <dd>Closes a gap the job points out, using experience you confirm. One credit each.</dd>
             </div>
-            <h3>Gaps, kept separate</h3>
-            <p>What the job wants that you don't have is listed on the side — so you decide whether to apply, not the model.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <div>
+              <dt>Auto-apply <span class="plan-tag">Pro</span></dt>
+              <dd>Applies to roles with your resume, up to <span data-bind="autoApply"></span> times a month. Off until you turn it on, and you solve every captcha.</dd>
             </div>
-            <h3>Local by default</h3>
-            <p>Run fully offline with Ollama, or bring your own Gemini, OpenAI or Anthropic key. Your resume stays under your control.</p>
-          </article>
+            <div>
+              <dt>Follow-up emails <span class="plan-tag">Pro</span></dt>
+              <dd>Drafts a follow-up after you apply. Nothing is sent until you approve it, up to <span data-bind="followUps"></span> a day.</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section id="stack" class="section">
-        <div class="section-head reveal">
-          <span class="eyebrow">Stack</span>
-          <h2>Small, local, open source</h2>
-        </div>
-        <ul class="stack reveal">
-          <li>Chrome MV3</li>
-          <li>Node.js</li>
-          <li>pdf.js</li>
-          <li>Latin Modern</li>
-          <li>Headless Chrome</li>
-          <li>Ollama</li>
-          <li>Qwen2.5</li>
-          <li>Gemini</li>
-          <li>OpenAI</li>
-          <li>Anthropic</li>
-        </ul>
-      </section>
-
-      <section id="compare" class="section">
-        <div class="section-head reveal">
-          <span class="eyebrow">fast-CV vs resume builders</span>
-          <h2>Not another resume builder</h2>
-          <p>Resume builders help you write a resume once. fast-CV helps you send the right version of it to every job.</p>
-        </div>
-        <div class="compare reveal">
-          <table>
-            <caption class="sr-only">How fast-CV compares with a typical online resume builder</caption>
-            <thead>
-              <tr><th scope="col"></th><th scope="col">Typical resume builder</th><th scope="col">fast-CV</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Starts from</th><td>A blank template</td><td>Your existing resume</td></tr>
-              <tr><th scope="row">Per job</th><td>Edit by hand for each application</td><td>Tailored to the job description in one click</td></tr>
-              <tr><th scope="row">Layout</th><td>Their templates</td><td>Your own format, fonts and margins</td></tr>
-              <tr><th scope="row">AI rewriting</th><td>Can add claims you can't back up</td><td>Every line cited to what you wrote</td></tr>
-              <tr><th scope="row">Your data</th><td>Stored in their cloud account</td><td>Stays on your computer</td></tr>
-              <tr><th scope="row">Price</th><td>Often a paid subscription</td><td>Free and open source</td></tr>
-            </tbody>
-          </table>
+      <!-- ============ How it decides, where data goes ============ -->
+      <section class="section" id="trust">
+        <div class="wrap">
+          <h2 class="reveal">No guesswork about what it does.</h2>
+          <div class="facts">
+            <div class="reveal">
+              <h3>How tailoring works</h3>
+              <ol class="numbered">
+                <li>It pulls the skills and keywords out of the job description.</li>
+                <li>It compares them with your resume and shows which are missing.</li>
+                <li>It rewrites your lines in the job's words, only where your resume backs it.</li>
+                <li>It checks every claim against your original. Anything it cannot back is replaced with your original line; anything borderline is flagged for you.</li>
+                <li>It fits the result on one page, as a clean PDF.</li>
+              </ol>
+            </div>
+            <div class="reveal" style="--d: 80ms">
+              <h3>Where your data goes</h3>
+              <ul class="plain">
+                <li>Resumes and results are saved to your account so the dashboard and tracker work. Delete a resume any time.</li>
+                <li>With your own key, the extension calls your provider directly. The key stays in your browser and never reaches us.</li>
+                <li>With a local model, the writing runs on your own machine, through Ollama.</li>
+                <li>We do not sell your resume or your data. <!-- VERIFY --></li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="faq" class="section">
-        <div class="section-head reveal">
-          <span class="eyebrow">FAQ</span>
-          <h2>Questions about tailoring your resume with fast-CV</h2>
-        </div>
-        <div class="faq reveal">
-          <details class="faq-item">
-            <summary>Is fast-CV a resume builder?</summary>
-            <p>Not in the usual sense. A resume builder starts you from a blank template. fast-CV starts from the resume you already have and tailors it to each job description, keeping your own layout and fonts. If you don't have a resume yet, write one first with any builder or editor, then use fast-CV to tailor it for every application.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Is fast-CV free?</summary>
-            <p>Yes. fast-CV is free and open source. You can run it fully offline with Ollama at no cost, or use your own Gemini, OpenAI or Anthropic API key, which those providers bill you for directly.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Will it add skills or experience I don't have?</summary>
-            <p>No. Every rewritten bullet must cite the bullet it came from, or your original wording is restored. Any tool, name or number that isn't in your resume is highlighted for you to check, and skills can only be re-ordered, never added. Skills the job asks for that you lack are listed separately, outside the resume.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Does it work with LinkedIn and other job sites?</summary>
-            <p>Yes. The extension reads the job description from the page you're on — LinkedIn, Indeed, Greenhouse, Lever, Workday, Ashby or a company careers page. If it picks the wrong text, paste the job description in yourself.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Which browsers does it support?</summary>
-            <p>Chrome, Brave and Firefox on Windows, macOS and Linux.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Is my resume private?</summary>
-            <p>Your resume and the job description are processed by a small server on your own computer. With Ollama, nothing leaves your machine. With an API key, the text goes only to the provider you chose.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Is the tailored resume ATS-friendly?</summary>
-            <p>fast-CV keeps the structure of your original resume, so a resume that parses well in an applicant tracking system stays that way. It re-orders and re-words content toward the job's own terms, using only what you actually wrote, and outputs a one-page text-based PDF.</p>
-          </details>
+      <!-- ============ Pricing ============ -->
+      <!-- The cards, the period switch and the savings come from PLANS in index.js. -->
+      <section class="section" id="pricing">
+        <div class="wrap">
+          <h2 class="reveal">Pick a plan.</h2>
+          <p class="sub reveal">Free with your own key. Go and Pro add managed AI, more resume versions and a faster Watcher.</p>
+          <div class="period reveal" role="group" aria-label="Billing period" data-periods></div>
+          <div class="plans" data-plans></div>
+          <noscript><p class="sub">Plans: Free, Go and Pro. Turn on JavaScript to see prices, or write to b@jumpjob.in.</p></noscript>
+          <div class="plan-notes reveal">
+            <p>One credit is one tailored resume, cover letter or gap fix. Credits and limits are per month on every billing period, and unused credits do not roll over.</p>
+            <p>Prices include all taxes where applicable; cancel any time. Payments open soon: join the waitlist and we will write back.</p>
+          </div>
         </div>
       </section>
 
-      <section class="cta reveal">
-        <h2>Apply with the resume you already have.</h2>
-        <p>Free and open source. Clone the repo, run the server, load the extension in Chrome, Brave or Firefox.</p>
-        <a class="btn btn-primary" href="https://github.com/thenameisvicky/fast-resume" target="_blank" rel="noopener">Get the code</a>
+      <!-- ============ FAQ ============ -->
+      <section class="section" id="faq">
+        <div class="wrap narrow">
+          <h2 class="reveal">Questions</h2>
+          <div class="faq reveal">
+            <details>
+              <summary>Is JumpJob free?</summary>
+              <p>Yes. With your own API key or a local model, crafting is free and unlimited. Every verified account also gets <span data-bind="trialCredits"></span> managed credits once, to try it. Go and Pro add managed credits every month.</p>
+            </details>
+            <details>
+              <summary>Do I need the browser extension?</summary>
+              <p>No. You can paste a job description into the web dashboard. The extension for Chrome, Brave and Firefox saves the copy and paste: it reads the job from the page you are on.</p>
+            </details>
+            <details>
+              <summary>Where does my data go?</summary>
+              <p>Your resumes and crafted results are saved to your account so the dashboard and tracker work. Your API key stays in your browser and is never sent to us. With a local model, the writing happens on your own machine.</p>
+            </details>
+            <details>
+              <summary>Do I need an API key?</summary>
+              <p>No. Go and Pro include managed AI, so there is no key to set up. On Free, use your own Gemini, OpenAI or Anthropic key, or a local model through Ollama, with no limit.</p>
+            </details>
+            <details>
+              <summary>What is a credit?</summary>
+              <p>One credit is one tailored resume, one cover letter or one gap fix. Credits are given at the start of each month, on quarterly and yearly plans too, and unused credits do not roll over. On Go and Pro you can top up <span data-bind="topUpCredits"></span> credits for <span data-bind="topUpPrice"></span>.</p>
+            </details>
+            <details>
+              <summary>Will it make things up?</summary>
+              <p>Every rewritten line is checked against your original resume. A claim it cannot back is replaced with your original line, and anything borderline is flagged for you to look at.</p>
+            </details>
+            <details>
+              <summary>Does JumpJob apply for me?</summary>
+              <p>Only if you ask it to. On Free and Go you submit every application yourself. On Pro you can turn on auto-apply: it applies with your resume, up to <span data-bind="autoApply"></span> times a month, and you solve any captcha.</p>
+            </details>
+            <details>
+              <summary>Can I get a refund?</summary>
+              <p>Yearly and quarterly plans: full refund within <span data-bind="refundDays"></span> days if you used fewer than <span data-bind="refundCredits"></span> credits. After that, no refunds; you keep access until the period ends. You can cancel any time.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Final CTA ============ -->
+      <section class="final">
+        <div class="wrap">
+          <h2 class="reveal">Try it on the next job you apply for.</h2>
+          <div class="cta-row reveal">
+            <a class="btn btn-primary btn-lg" href="mailto:b@jumpjob.in?subject=JumpJob%20waitlist&amp;body=Hi%2C%20please%20add%20me%20to%20the%20JumpJob%20waitlist.%0A%0ABrowser%3A%20">Join the waitlist</a>
+          </div>
+          <p class="fineprint reveal">The button opens an email to us. We write back when it opens.</p>
+        </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="footer-top">
-        <a class="logo" href="https://tokenly.in/" aria-label="Tokenly">
-          <span class="logo-mark"></span>
-          Tokenly
-        </a>
-        <nav class="footer-links" aria-label="Tokenly products">
-        <a href="https://tokenly.in/#mako">Mako</a>
-        <a href="https://voice.tokenly.in/">Kural</a>
-        <a href="https://fastcv.tokenly.in/" aria-current="page">fast-CV</a>
-        <a href="https://github.com/thenameisvicky" target="_blank" rel="noopener">GitHub</a>
+      <div class="wrap footer-inner">
+        <div>
+          <a class="brand" href="#top"><img src="logo-48.webp" width="28" height="24" alt="" /><span>JumpJob</span></a>
+          <p class="dim small">Made by Tokenly. © 2026</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="mailto:b@jumpjob.in">b@jumpjob.in</a>
         </nav>
       </div>
-      <div class="footer-bottom">
-        <span>© <span id="year"></span> Tokenly</span>
-        <span class="footer-mono">fastcv.tokenly.in</span>
-      </div>
     </footer>
-
-    <script src="index.js" defer></script>
   </body>
 </html>
