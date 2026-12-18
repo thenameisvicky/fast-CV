@@ -1,23 +1,20 @@
 import { useMutation } from '@tanstack/react-query';
 import { browser } from '#imports';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { planOf } from '@jumpjob/shared';
 import logo from '@/assets/logo.png';
 import { call } from '@/lib/rpc';
 import { Alert, Button, cx } from './atoms';
 import { openDashboard, refresh, useAccount } from './data';
-import { CraftTab } from './CraftTab';
-import { GapsTab } from './GapsTab';
-import { ResumeTab } from './ResumeTab';
+import { Craft } from './Craft';
 import { SignIn } from './SignIn';
-import { TrackerTab } from './TrackerTab';
 
-const TABS = ['Resume', 'Gaps & ATS', 'Craft', 'Tracker'] as const;
-
-/** The same panel in the popup, the side panel and the launcher on a page. */
+/**
+ * The same panel in the popup, the side panel and the launcher on a page. It does only what belongs
+ * beside a job posting; resumes, the tracker and plans live on the dashboard.
+ */
 export function Panel({ extra }: { extra?: ReactNode }) {
   const { data, error } = useAccount();
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Craft');
   const logout = useMutation({ mutationFn: () => call('logout'), onSuccess: refresh });
 
   return (
@@ -42,28 +39,9 @@ export function Panel({ extra }: { extra?: ReactNode }) {
       {!data && !error && <p className="text-muted-foreground p-4">Loading…</p>}
       {data && !data.signedIn && <SignIn />}
       {data?.signedIn && (
-        <>
-          <div role="tablist" className="flex border-b px-2">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={cx('border-b-2 px-3 py-2 font-medium', tab === t ? '!border-b-foreground' : 'text-muted-foreground border-b-transparent')}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <div role="tabpanel" className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-            {tab === 'Resume' && <ResumeTab account={data} />}
-            {tab === 'Gaps & ATS' && <GapsTab />}
-            {tab === 'Craft' && <CraftTab account={data} />}
-            {tab === 'Tracker' && <TrackerTab />}
-          </div>
-        </>
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+          <Craft account={data} />
+        </main>
       )}
       <footer className="flex flex-wrap items-center gap-1 border-t px-2 py-1">
         <Button variant="ghost" onClick={() => openDashboard('/dashboard')}>

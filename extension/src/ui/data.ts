@@ -37,14 +37,3 @@ export async function downloadPdf(wireId: string | undefined) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
-
-export function readPdf(file: File): Promise<string> {
-  if (file.type !== 'application/pdf') return Promise.reject(new Error('Choose a PDF file.'));
-  if (file.size > 7 * 1024 * 1024) return Promise.reject(new Error('The PDF must be under 7 MB.'));
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1]!);
-    reader.onerror = () => reject(new Error('Could not read the file.'));
-    reader.readAsDataURL(file);
-  });
-}

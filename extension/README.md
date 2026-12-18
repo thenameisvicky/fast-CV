@@ -30,8 +30,11 @@ Load it: `chrome://extensions` or `brave://extensions` → Developer mode → **
 | `src/entrypoints/{panel,popup,sidepanel}` | one panel, three places |
 | `src/entrypoints/options` | your API keys, local model, hidden and added sites |
 | `src/lib` | messages, page reading, tailoring with your own key or a local model |
-| `src/ui` | the panel's screens |
+| `src/ui` | the panel: craft for the open job, then download, mark applied or open it on the web |
 | `../client/src/components/common/shared` | the API client, shared with the dashboard |
+
+The extension only does what belongs beside a job posting. Resumes, the job tracker, plans and
+account settings are on the dashboard; the panel links there.
 
 Sign-in forms and keys are only ever typed into extension pages, never into a web page. API keys
 stay in the browser's extension storage and are sent only to their provider.

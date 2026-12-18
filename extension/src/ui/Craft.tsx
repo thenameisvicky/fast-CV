@@ -5,8 +5,9 @@ import { MAX_JOB_CHARS } from '@jumpjob/shared';
 import type { Vendor } from '@jumpjob/shared';
 import { call } from '@/lib/rpc';
 import type { Mode } from '@/lib/store';
-import { Alert, Button, control, cx, Field } from './atoms';
-import { downloadPdf, openDashboard, refresh, useCraft, type Account } from './data';
+import { Alert, Button, control, cx, Empty, Field } from './atoms';
+import { openDashboard, refresh, useCraft, type Account } from './data';
+import { Result } from './Result';
 
 const MODES: { id: Mode; label: string }[] = [
   { id: 'managed', label: 'Managed' },
@@ -14,8 +15,8 @@ const MODES: { id: Mode; label: string }[] = [
   { id: 'local', label: 'Local' },
 ];
 
-export function CraftTab({ account }: { account: Account }) {
-  const { prefs, me, models } = account;
+export function Craft({ account }: { account: Account }) {
+  const { prefs, me, models, resumes } = account;
   const [job, setJob] = useState('');
   const [page, setPage] = useState<{ url: string; how: string }>();
   const craft = useCraft();
@@ -42,13 +43,22 @@ export function CraftTab({ account }: { account: Account }) {
     mutationFn: () =>
       call('craft', { resumeId: prefs.resumeId!, jobText: job, jobUrl: page?.url, mode }),
   });
-  const download = useMutation({ mutationFn: () => downloadPdf(craft?.wireId) });
   useEffect(() => {
     if (craft?.status === 'done') void refresh();
   }, [craft?.status, craft?.startedAt]);
 
-  const run = craft?.status === 'done' ? craft.run : undefined;
-  const problem = start.error?.message || (craft?.status === 'failed' ? craft.error : '') || download.error?.message;
+  const problem = start.error?.message || (craft?.status === 'failed' ? craft.error : '');
+
+  if (!resumes.length) {
+    return (
+      <Empty title="Add your resume first">
+        <p>Upload it once on the dashboard; every job is crafted from it.</p>
+        <Button className="mt-3" onClick={() => openDashboard('/resumes')}>
+          Add a resume
+        </Button>
+      </Empty>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -71,6 +81,18 @@ export function CraftTab({ account }: { account: Account }) {
         </Button>
       </div>
       <Alert>{read.error?.message}</Alert>
+
+      {resumes.length > 1 && (
+        <Field label="Resume">
+          <select className={control} value={prefs.resumeId} onChange={(e) => choose.mutate({ resumeId: e.target.value })}>
+            {resumes.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
 
       <div role="radiogroup" aria-label="Mode" className="bg-muted grid grid-cols-3 gap-1 rounded-lg p-1">
         {MODES.map((m) => (
@@ -126,29 +148,7 @@ export function CraftTab({ account }: { account: Account }) {
       >
         {running ? `${craft.stage}…` : 'Craft resume'}
       </Button>
-      {!prefs.resumeId && <p className="text-muted-foreground">Add a resume in the Resume tab first.</p>}
-
-      {run && (
-        <section aria-label="Result" className="space-y-2 rounded-lg border p-3">
-          <p className="font-semibold">{run.jd?.title || 'Your crafted resume'}</p>
-          <p className="text-muted-foreground">
-            {run.jd?.company ? `${run.jd.company} · ` : ''}
-            {run.gaps?.length ?? 0} missing keywords
-            {run.verification ? ` · ${run.verification.rejected.length} claims rejected` : ''}
-          </p>
-          <Alert>{craft?.notSaved && `Not saved: ${craft.notSaved}`}</Alert>
-          <div className="flex gap-2">
-            <Button onClick={() => download.mutate()} disabled={download.isPending}>
-              Download PDF
-            </Button>
-            {craft?.wireId && (
-              <Button variant="outline" onClick={() => openDashboard(`/tracker/${craft.wireId}`)}>
-                Edit on the web
-              </Button>
-            )}
-          </div>
-        </section>
-      )}
+      {craft?.status === 'done' && craft.run && <Result craft={craft} />}
     </div>
   );
 }

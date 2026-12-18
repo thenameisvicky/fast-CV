@@ -12,7 +12,7 @@ import {
   type Social,
   type Status,
 } from '@jumpjob/shared';
-import { fromBase64, toBase64 } from './base64';
+import { toBase64 } from './base64';
 import { extractJob } from './jd';
 import { api } from './session';
 import { store, type Craft, type Mode, type Prefs } from './store';
@@ -123,7 +123,6 @@ export const handlers = {
       me,
       models,
       resumes: own,
-      templates: resumes.filter((r) => r.is_template),
       // keys stay in the background and the options page
       prefs: {
         mode: prefs.mode,
@@ -169,20 +168,9 @@ export const handlers = {
     return toBase64(await api.pdf(craft.run));
   },
 
-  wires: () => api.wires(),
+  /** "Mark as applied" right after applying on the job's page. */
   async setStatus(wireId: string, status: Status) {
     await api.updateWire(wireId, { status });
-  },
-
-  async importResume(pdfBase64: string) {
-    const content = await api.importResume(await toBase64(fromBase64(pdfBase64, 'application/pdf')));
-    const created = await api.createResume(content.name || 'Resume', content);
-    await store.setPrefs({ resumeId: created.id });
-    return created.name;
-  },
-  async useTemplate(templateId: string) {
-    const template = await api.resume(templateId);
-    await store.setPrefs({ resumeId: (await api.createResume('My resume', template.content)).id });
   },
 
   /** The job description from the tab the panel is on. */

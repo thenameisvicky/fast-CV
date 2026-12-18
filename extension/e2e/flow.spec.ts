@@ -58,11 +58,7 @@ test('sign up on the web, craft from a job page, track it on the board', async (
   const result = panel.getByRole('region', { name: 'Result' });
   await expect(result).toContainText('Site Reliability Engineer');
   await shot(job, 'ext-craft');
-  await panel.getByRole('tab', { name: 'Gaps & ATS' }).click();
-  await expect(panel.getByText(/keywords are in your resume/)).toBeVisible();
-  await shot(job, 'ext-gaps');
-  await panel.getByRole('tab', { name: 'Tracker' }).click();
-  await expect(panel.getByText('Acme')).toBeVisible();
+  await expect(result.getByText(/keywords are in your resume/)).toBeVisible();
 
   await web.goto(`${DASHBOARD}/tracker`);
   const card = web.getByRole('region', { name: 'Saved' }).getByText('Acme');
