@@ -1,0 +1,60 @@
+.root {
+  --bottom: 24px;
+}
+.button {
+  position: fixed;
+  left: 16px;
+  bottom: var(--bottom);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #d4d4d4;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+  cursor: pointer;
+  touch-action: none;
+}
+.logo {
+  width: 30px;
+  pointer-events: none;
+}
+.dismiss {
+  position: fixed;
+  left: 52px;
+  bottom: calc(var(--bottom) + 34px);
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #d4d4d4;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111111;
+  font: 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+}
+.button:hover ~ .dismiss,
+.dismiss:hover,
+.dismiss:focus-visible {
+  opacity: 1;
+}
+.button:focus-visible,
+.dismiss:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+.panel {
+  position: fixed;
+  left: 72px;
+  bottom: 16px;
+  width: min(400px, calc(100vw - 88px));
+  height: min(620px, calc(100vh - 32px));
+  border: 1px solid #d4d4d4;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 10px 32px rgb(0 0 0 / 18%);
+  color-scheme: light;
+}

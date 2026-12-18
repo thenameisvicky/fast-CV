@@ -1,0 +1,14 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "paths": {
+      "@jumpjob/shared": ["../client/src/components/common/shared/index.ts"],
+      "zod": ["./node_modules/zod"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [".wxt/wxt.d.ts", "src", "tests", "e2e", "*.config.ts", "../client/src/components/common/shared"]
+}

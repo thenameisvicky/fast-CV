@@ -1,85 +1,91 @@
-# fast-CV
+# JumpJob
 
-Open a job posting → click the extension → your resume comes back re-angled to that posting, in your own format, on one page, editable, downloadable as a PDF. Without leaving the tab, and without inventing anything.
+Open a job posting, click the extension, and your resume comes back re-angled to that posting: your format, one page, editable, downloadable as a PDF. Nothing is invented.
 
-Everything runs on your machine or uses secure API keys provided directly by you. The job description and your resume never leave your control.
+| Folder | What it is |
+|---|---|
+| `backend/` | API, database migrations and the resume engine (`backend/engine/`) |
+| [client/](client/README.md) | web dashboard with the job tracker, and the [API client](client/src/components/common/shared/README.md) the extension also uses |
+| [extension/](extension/README.md) | browser extension for Chrome, Brave and Firefox |
+| [mobile-client/](mobile-client/README.md) | Android app |
+| `landing/` | marketing site, published by `.github/workflows/production.yml` |
 
-## Multi-Provider LLM Support
+Resumes and crafted results are stored by the backend. Your own model key stays in the browser.
 
-`fast-CV` supports both local models (via Ollama) and cloud-based models:
-- **Ollama**: Run completely local inference using models like `qwen2.5:7b`.
-- **Gemini**: Key-based inference using Google Gemini models.
-- **OpenAI**: Key-based inference using OpenAI GPT models.
-- **Anthropic**: Key-based inference using Anthropic Claude models.
+## Run locally
 
-Select your provider and input your API key directly in the extension's minimalist B&W pop-up. Keys are stored securely in Chrome's local storage.
+You need Node 24 (through nvm), Docker, and Chrome or Chromium (for PDF output).
+
+In VS Code, open this folder, go to **Run and Debug**, pick a configuration and press F5.
+
+1. **Run webapp** starts PostgreSQL and RabbitMQ, builds, creates the tables and starts the server on port 8080.
+2. **Run client** starts the dashboard at http://localhost:3000.
+3. **Build extension** builds it. Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `extension/dist/chrome-mv3`. For Firefox see [extension/](extension/README.md).
+
+**Run mobile** starts the Android app, see [mobile-client/](mobile-client/README.md). **Run unit test** runs the backend tests.
+
+### Settings
+
+All backend settings are environment variables, set in `.vscode/launch.json`. That file holds secrets and is not committed, so on a new machine create it with a `node-terminal` configuration that runs the server from `backend/` with these:
+
+| Variable | Meaning |
+|---|---|
+| `ENV` | `local`, `staging` or `production` |
+| `NODE_ENV` | `development` skips the password check; refused when `ENV=production` |
+| `DB_URI`, `RABBITMQ_URL` | required |
+| `JWT_SECRET` | required; `openssl rand -hex 32` |
+| `ENCRYPTION_KEY` | required; 32 bytes, base64: `openssl rand -base64 32` |
+| `PORT`, `WORKERS`, `LOG_LEVEL` | 8080, 4, `info` |
+| `TRUSTED_PROXY_HOPS` | proxies in front of the app, so IP limits see the real client; 0 |
+| `ALLOWED_ORIGINS` | other web origins allowed to call the API, comma separated |
+| `PASSWORD_PEPPER` | optional; changing it breaks existing passwords |
+| `QUEUE_PREFIX`, `QUEUE_RETRY_DELAY_MS` | empty, 5000 |
+| `GOOGLE_CLIENT_ID_WEB`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | empty turns that sign-in off |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | for Managed AI |
+| `MANAGED_ENABLED` | `false` turns Managed off |
+| `DAILY_SPEND_LIMIT_USD`, `DAILY_TRIAL_GRANTS_LIMIT` | 20, 50 |
+
+- **Managed AI locally:** set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. New email accounts have no credits; social sign-ins get a trial. To give yourself credits:
+
+  ```sql
+  INSERT INTO credit_grants (user_id, credits, credits_remaining, reason)
+  SELECT id, 10, 10, 'manual' FROM userdetails WHERE email = 'you@example.com';
+  ```
+
+- **Local models:** start Ollama with `OLLAMA_ORIGINS` set to the value shown on the extension's settings page.
+
+To run everything in containers, export `JWT_SECRET` and `ENCRYPTION_KEY` in your shell and run `docker compose --profile app up --build` in `backend/`.
+
+## Deploy (by hand, not done yet)
+
+- **Database and queue:** a PostgreSQL 16 database (`DB_URI`, with `sslmode=require`) and RabbitMQ (`RABBITMQ_URL`, `amqps://`). Run migrations before the first start and after each new one: run the backend image with `node dist/src/infrastructure/storage/migrate.js`.
+- **Images:** build from the repo root with `docker build -f backend/Dockerfile .` and `docker build client`. Set `ENV=production`, set `TRUSTED_PROXY_HOPS` to the number of proxies, health check `GET /_health`.
+- **Model keys:** set a monthly spend limit and a low-balance alert in each provider console.
+- **Google and GitHub sign-in:** register the redirect URL of the dashboard and of the extension (`https://<extension id>.chromiumapp.org/`; Firefox shows its own). GitHub needs a GitHub App with "Email addresses: read-only" to accept several URLs.
+- **Extension:** build with `WXT_API_URL` and `WXT_DASHBOARD_URL` set to the real addresses, then `npm run zip` for the store packages.
+- **Before release:** publish a privacy policy and check the claims on the landing page.
 
 ## What it does not do
 
-It will not add a skill, employer, tool, number or outcome that is not already in your resume. That is enforced mechanically, not by asking the model politely:
+It will not add a skill, employer, tool, number or outcome that is not already in your resume. That is enforced by code, not by asking the model:
 
-- **Every rewritten bullet must cite the source bullet it came from.** No citation, or a citation it barely overlaps with, and the bullet is dropped and your original restored.
-- **Every proper noun, tool and number in the output is checked** against everything your resume says. Anything unattested is highlighted in red for you to decide on.
-- **Skills can only be re-ordered**, never added to.
-- **Things the job wants that you don't have** are listed separately as gaps — kept out of the resume on purpose, so you can decide whether to apply or how to answer for them.
+- Every rewritten bullet must cite the source bullet it came from. No citation, or one it barely overlaps with, and your original is restored.
+- Every proper noun, tool and number in the output is checked against your resume. Anything unattested is highlighted for you to decide on.
+- Skills can only be re-ordered, never added to.
+- Things the job wants that you don't have are listed separately as gaps.
 
-## Setup (on the laptop where you browse)
+## Models
 
-Requires Node 18+, Chrome or Brave, and optionally [Ollama](https://ollama.com) (if running locally).
+- **Managed:** JumpJob runs the model and you spend credits.
+- **Your own key** (Gemini, OpenAI or Anthropic): entered in the extension's settings. It goes only to the provider.
+- **Local:** Ollama on your own computer.
 
-Copy the `fast-CV` folder across however you like. Run `npm install` on the laptop; the bundled `.npmrc` already skips optional native dependencies, so the install is ~32 MB and needs no compiler.
+## Credits
 
-```bash
-cd fast-cv
-npm install
+The layout and structure take ideas from these projects. No code was copied from them.
 
-# Option A: Local Ollama setup
-ollama serve                # if it isn't already running
-ollama pull qwen2.5:7b      # ~4.7 GB
+- [satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin), MIT: dashboard shell, settings, tables
+- [shadcn-ui/ui](https://github.com/shadcn-ui/ui), MIT: component styling
+- [wxt-dev/wxt](https://github.com/wxt-dev/wxt) and [wxt-dev/examples](https://github.com/wxt-dev/examples), MIT: extension structure
 
-# Start the server
-npm run dev                 # http://127.0.0.1:7788
-```
-
-Then, one time only:
-
-1. Open <http://127.0.0.1:7788/setup>
-2. Your resume is already parsed into `data/facts.json` and will load automatically. To start from a different PDF, drop it in here.
-3. **Read what it parsed.** Fix anything wrong — especially the lines it flags, where a line-break hyphen is ambiguous (`write-confirmation` vs `writeconfirmation`).
-4. Save.
-
-Load the extension:
-
-1. `chrome://extensions` → enable **Developer mode**
-2. **Load unpacked** → select the `extension/` folder
-3. (Works the same in Brave at `brave://extensions`.)
-
-## Using it
-
-1. Open the job — LinkedIn, a careers page, anywhere.
-2. Click the fast-CV toolbar button.
-3. Click "Generate" and configure your preferred provider (Ollama, Gemini, OpenAI, or Anthropic) in the minimalist modal.
-4. It pulls the JD off the page, tailors each section, and shows the result in your format. If it grabbed the wrong text, paste the real JD in the right-hand panel and re-run.
-5. Click any line to edit it. **Update** saves. **Download PDF** saves the file.
-
-## How the format is preserved
-
-The renderer was fitted against `Vigneshwaran_AIEngineer.pdf` rather than approximated: the same Latin Modern fonts LaTeX embedded (from CTAN), the same A4 page, 37.44pt margins, 520.4pt text block, and vertical spacing fitted gap-by-gap against the original's baselines.
-
-Chrome cannot shrink inter-word space the way TeX can, so tailored content that runs long is compressed down a fixed ladder until it holds one page. If it still overflows, the panel tells you how much to cut instead of silently spilling onto page two.
-
-```bash
-npm run check   # re-render and diff the geometry against the original PDF
-npm test        # the anti-fabrication checks
-```
-
-## Configuration
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `PORT` | `7788` | server port |
-| `OLLAMA_MODEL` | `qwen2.5:7b` | Ollama model |
-| `OLLAMA_HOST` | `http://127.0.0.1:11434` | where Ollama runs |
-| `JW_CHROME` | auto-detected | browser binary used for PDF output |
-
-The server binds to `127.0.0.1` and only accepts requests from the extension or its own setup page, so a website you're browsing cannot read your resume off localhost.
+Libraries in use include Next.js, React, Tailwind CSS, TanStack Query, zod and WXT (MIT), dnd-kit (MIT) and Lucide icons (ISC).
