@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,8 +10,8 @@
     />
     <link rel="canonical" href="https://www.jumpjob.in/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#0a0a0a" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#fbf7ef" />
+    <meta name="color-scheme" content="light dark" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="JumpJob" />
@@ -28,17 +28,18 @@
     <meta name="twitter:description" content="Rewrites the resume you already have for each job and tracks where you applied." />
     <meta name="twitter:image" content="https://www.jumpjob.in/og-image.png" />
 
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="apple-touch-icon" href="logo.png" />
     <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="index.css" />
     <script>
-      // before first paint, so a saved light theme never flashes dark
+      // before first paint, so a saved dark theme never flashes light
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
+    <script src="lightning.js" defer></script>
     <script src="index.js" defer></script>
 
     <script type="application/ld+json">
@@ -80,6 +81,7 @@
     <!-- icons: the lucide shapes the dashboard uses -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
       <defs>
+        <symbol id="logo" viewBox="8 15 184 184"><path d="M70 58V46a16 16 0 0 1 16-16h28a16 16 0 0 1 16 16v12" fill="none" stroke="var(--logo-case)" stroke-width="13" /><rect x="14" y="54" width="172" height="130" rx="24" fill="var(--logo-case)" /><path d="M40 46h16v26H40zM144 46h16v26h-16z" fill="var(--accent)" stroke="var(--accent)" stroke-width="5" stroke-linejoin="round" /><g transform="translate(98 124) rotate(45) scale(1.06)" fill="var(--logo-rocket)"><path d="M0-46C17-32 23-8 15 26h-30C-23-8-17-32 0-46Z" /><path d="M-17 2-31 34l18-9ZM17 2l14 32-18-9Z" stroke="var(--logo-rocket)" stroke-width="3" stroke-linejoin="round" /><circle cy="-12" r="8" fill="var(--logo-case)" /><path d="M-9 31C-8 40-3 46 0 52c3-6 8-12 9-21Z" fill="var(--accent)" /></g></symbol>
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></symbol>
         <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
@@ -114,7 +116,7 @@
     <header class="nav" data-open="false">
       <div class="nav-inner">
         <a class="brand" href="#top" aria-label="JumpJob home">
-          <img src="logo-48.webp" width="28" height="28" alt="" />
+          <svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg>
           <span>JumpJob</span>
         </a>
         <nav class="nav-links" id="nav-links" aria-label="Main">
@@ -125,7 +127,7 @@
           <a href="#faq">FAQ</a>
         </nav>
         <div class="nav-actions">
-          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme">
             <svg class="i only-dark" aria-hidden="true"><use href="#i-sun" /></svg>
             <svg class="i only-light" aria-hidden="true"><use href="#i-moon" /></svg>
           </button>
@@ -140,7 +142,10 @@
     <main id="main">
       <!-- ============ Hero ============ -->
       <section class="hero" id="top">
-        <div class="wrap">
+        <div class="wrap hero-top">
+          <button class="hero-logo" type="button" data-play-logo aria-label="Play the logo animation">
+            <svg class="logo" width="184" height="184" aria-hidden="true"><use href="#logo" /></svg>
+          </button>
           <h1 class="load">Your resume, tailored to every job you apply for.</h1>
           <p class="lede load" style="--d: 80ms">
             Paste a job description, or open it in your browser. JumpJob rewrites the resume you already have to match it, checks every line against your original, and keeps track of where you applied.
@@ -159,7 +164,7 @@
               <div class="stage" aria-hidden="true">
                 <div class="app">
                   <aside class="side">
-                    <div class="side-logo"><img src="logo-48.webp" width="28" height="28" alt="" /><b>JumpJob</b></div>
+                    <div class="side-logo"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg><b>JumpJob</b></div>
                     <p class="side-h">Work</p>
                     <span class="side-item on"><svg class="i"><use href="#i-overview" /></svg>Overview</span>
                     <span class="side-item"><svg class="i"><use href="#i-sparkles" /></svg>Craft</span>
@@ -256,7 +261,7 @@
               <div class="stage" aria-hidden="true">
                 <div class="app mini">
                   <aside class="side slim">
-                    <div class="side-logo"><img src="logo-48.webp" width="28" height="28" alt="" /></div>
+                    <div class="side-logo"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg></div>
                     <span class="side-item"><svg class="i"><use href="#i-overview" /></svg></span>
                     <span class="side-item on"><svg class="i"><use href="#i-sparkles" /></svg></span>
                     <span class="side-item"><svg class="i"><use href="#i-kanban" /></svg></span>
@@ -322,7 +327,7 @@
               <div class="stage" aria-hidden="true">
                 <div class="app mini">
                   <aside class="side slim">
-                    <div class="side-logo"><img src="logo-48.webp" width="28" height="28" alt="" /></div>
+                    <div class="side-logo"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg></div>
                     <span class="side-item"><svg class="i"><use href="#i-overview" /></svg></span>
                     <span class="side-item"><svg class="i"><use href="#i-sparkles" /></svg></span>
                     <span class="side-item on"><svg class="i"><use href="#i-kanban" /></svg></span>
@@ -406,6 +411,7 @@
             <div>
               <h3>Keep track of every application</h3>
               <p>Every resume you craft lands on your board. Move it from Saved to Applied to Interview as things happen, and open the exact resume you sent at any time.</p>
+              <p class="fineprint">Try it: drag a card to another column, or click it to move it along.</p>
             </div>
           </div>
           <div class="step-shot reveal">
@@ -414,7 +420,7 @@
               <div class="stage" aria-hidden="true">
                 <div class="app mini">
                   <aside class="side slim">
-                    <div class="side-logo"><img src="logo-48.webp" width="28" height="28" alt="" /></div>
+                    <div class="side-logo"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg></div>
                     <span class="side-item"><svg class="i"><use href="#i-overview" /></svg></span>
                     <span class="side-item"><svg class="i"><use href="#i-sparkles" /></svg></span>
                     <span class="side-item on"><svg class="i"><use href="#i-kanban" /></svg></span>
@@ -494,7 +500,7 @@
                       <span class="bx-url">careers.northwind.example/jobs/frontend-engineer</span>
                       <span class="bx-ext">
                         <svg class="i"><use href="#i-puzzle" /></svg>
-                        <span class="bx-pin"><img src="logo-48.webp" width="18" height="18" alt="" /></span>
+                        <span class="bx-pin"><svg class="logo" width="18" height="18" aria-hidden="true"><use href="#logo" /></svg></span>
                         <span class="mk m1">1</span>
                       </span>
                     </div>
@@ -518,8 +524,7 @@
                     </div>
 
                     <div class="bx-panel">
-                      <div class="xp-head"><img src="logo-48.webp" width="28" height="28" alt="" /><b>JumpJob</b><span class="xbadge">85 credits</span></div>
-                      <div class="xp-tabs"><span>Resume</span><span>Gaps &amp; ATS</span><span class="on">Craft</span><span>Tracker</span></div>
+                      <div class="xp-head"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg><b>JumpJob</b><span class="xbadge">85 credits</span></div>
                       <div class="xp-body">
                         <p class="xh">Job description</p>
                         <div class="xta">
@@ -531,15 +536,16 @@
                         <span class="xbtn">Craft resume</span>
                         <div class="xresult">
                           <b>Frontend Engineer</b>
-                          <span class="xmuted">Northwind Labs · 3 missing keywords · 2 claims rejected</span>
-                          <span class="xrow2"><span class="xbtn sm">Download PDF</span><span class="xobtn">Edit on the web</span></span>
+                          <span class="xmuted">Northwind Labs · 11 of 14 keywords are in your resume</span>
+                          <span class="xbtn">Download PDF</span>
+                          <span class="xrow2"><span class="xobtn">Mark as applied</span><span class="xobtn">Edit on the web</span></span>
                         </div>
                       </div>
                       <div class="xp-foot"><span>Dashboard</span><span>Settings</span><span class="push">Log out</span></div>
                     </div>
                     <span class="mk m3">3</span>
 
-                    <span class="launcher"><img src="logo-96.webp" width="30" height="30" alt="" /></span>
+                    <span class="launcher"><svg class="logo" width="30" height="30" aria-hidden="true"><use href="#logo" /></svg></span>
                     <span class="mk m2">2</span>
                   </div>
                 </div>
@@ -743,7 +749,7 @@
     <footer class="footer">
       <div class="wrap footer-inner">
         <div>
-          <a class="brand" href="#top"><img src="logo-48.webp" width="28" height="28" alt="" /><span>JumpJob</span></a>
+          <a class="brand" href="#top"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg><span>JumpJob</span></a>
           <p class="dim small">© 2026 JumpJob</p>
         </div>
         <nav class="footer-links" aria-label="Footer">

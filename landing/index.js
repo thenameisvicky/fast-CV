@@ -11,7 +11,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const themeMeta = $('meta[name="theme-color"]');
 function paintTheme() {
   const light = document.documentElement.dataset.theme === 'light';
-  themeMeta.content = light ? '#ffffff' : '#0a0a0a';
+  themeMeta.content = light ? '#fbf7ef' : '#131315';
   $$('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme'));
 }
 $$('[data-theme-toggle]').forEach((b) =>
@@ -42,6 +42,14 @@ document.addEventListener('keydown', (e) => {
     navToggle.focus();
   }
 });
+
+/* ---------- The logo: plays on arrival, and again when someone points at it or presses it ---------- */
+
+$$('[data-play-logo]').forEach((host) => {
+  Lightning.playLogo(host);
+  host.addEventListener('click', () => Lightning.playLogo(host));
+});
+$$('[data-play-logo], .nav .brand').forEach((host) => host.addEventListener('pointerenter', () => Lightning.playLogo(host)));
 
 /* ---------- Plans: the one place for prices and limits on this site ---------- */
 
@@ -136,8 +144,10 @@ function waitlistHref(plan, period) {
 
 const periodsEl = $('[data-periods]');
 const plansEl = $('[data-plans]');
+let calmPlan = null; // takes the lightning off the recommended plan's button
 
 function renderPlans(period) {
+  calmPlan?.();
   const periodInfo = PERIODS.find((p) => p.key === period);
   plansEl.innerHTML = PLANS.map((plan) => {
     const q = quote(plan, period);
@@ -164,6 +174,7 @@ function renderPlans(period) {
       <a class="btn ${plan.recommended ? 'btn-primary' : 'btn-ghost'} full" href="${waitlistHref(plan, period)}">Join the waitlist</a>
     </article>`;
   }).join('');
+  calmPlan = Lightning.electrify($('.plan-main .btn', plansEl), { thick: 9, lap: 2200 });
   $$('button', periodsEl).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
 }
 
@@ -414,15 +425,22 @@ function boardCounts(board) {
   });
 }
 
-async function moveCard(c, card, colName) {
+/** Puts a card at the top of a column and lets it glide there from where it was. */
+function placeCard(c, card, col) {
   const { s } = c.size();
-  const col = $(`[data-col="${colName}"]`, c.stage);
   const first = card.getBoundingClientRect();
+  card.style.transform = '';
   col.insertBefore(card, $('.col-h', col).nextSibling);
   const last = card.getBoundingClientRect();
   // the stage is scaled, so screen pixels are turned back into its own pixels
   const dx = (first.left - last.left) / s;
   const dy = (first.top - last.top) / s;
+  boardCounts(c.el('board'));
+  return { dx, dy };
+}
+
+async function moveCard(c, card, colName) {
+  const { dx, dy } = placeCard(c, card, $(`[data-col="${colName}"]`, c.stage));
   card.classList.add('lifted');
   card.animate(
     [
@@ -434,15 +452,83 @@ async function moveCard(c, card, colName) {
   );
   await c.wait(920);
   card.classList.remove('lifted');
-  boardCounts(c.el('board'));
+}
+
+/** Lets a visitor move the cards: drag one to any column, or click it to send it to the next one. */
+function playableBoard(c) {
+  const board = c.el('board');
+  let held = null;
+
+  // from the first touch the board is the visitor's: the scripted demo does not come back
+  function takeOver() {
+    if (c.taken) return;
+    c.taken = true;
+    c.userPaused = true;
+    c.update();
+    board.style.opacity = '';
+    $$('.lifted', board).forEach((card) => card.classList.remove('lifted'));
+  }
+  function drop(card, col) {
+    const moved = card.parentElement !== col;
+    const { dx, dy } = placeCard(c, card, col);
+    if (!reduce.matches) {
+      card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    // on a phone the board is wider than the screen
+    board.scrollTo({ left: col.offsetLeft - board.offsetLeft - 60, behavior: reduce.matches ? 'auto' : 'smooth' });
+    if (moved && col.dataset.col === 'offer') Lightning.electrify(card, { thick: 10, lap: 900, laps: 1 });
+  }
+  function columnAt(e) {
+    return document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-col]');
+  }
+  function letGo() {
+    const { card } = held;
+    held = null;
+    card.classList.remove('lifted', 'held');
+    $('.col.over', board)?.classList.remove('over');
+    return card;
+  }
+
+  board.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.bcard');
+    if (!card || held || e.button !== 0) return;
+    takeOver();
+    held = { card, id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (held?.id !== e.pointerId) return;
+    const [dx, dy] = [e.clientX - held.x, e.clientY - held.y];
+    if (!held.dragging && Math.hypot(dx, dy) < 5) return;
+    held.dragging = true;
+    held.card.classList.add('lifted', 'held');
+    const { s } = c.size();
+    held.card.style.transform = `translate(${dx / s}px, ${dy / s}px) rotate(-1.5deg)`;
+    const over = columnAt(e);
+    $$('.col', board).forEach((col) => col.classList.toggle('over', col === over));
+  });
+  board.addEventListener('pointerup', (e) => {
+    if (held?.id !== e.pointerId) return;
+    const { dragging } = held;
+    const over = columnAt(e);
+    const card = letGo();
+    const from = card.closest('.col');
+    const cols = $$('.col', board);
+    drop(card, dragging ? (board.contains(over) ? over : from) : cols[(cols.indexOf(from) + 1) % cols.length]);
+  });
+  // the browser took the gesture over to scroll the page
+  board.addEventListener('pointercancel', () => {
+    if (held) letGo().style.transform = '';
+  });
 }
 
 const boardDemo = {
   setup(c) {
     c.initial = c.el('board').innerHTML;
+    playableBoard(c);
   },
   poster(c) {
-    c.el('board').innerHTML = c.initial;
+    if (!c.taken) c.el('board').innerHTML = c.initial;
   },
   async script(c) {
     const board = c.el('board');
