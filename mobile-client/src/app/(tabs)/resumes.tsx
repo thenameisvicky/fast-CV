@@ -10,10 +10,10 @@ import { Button } from '@/ui/Button';
 import { confirmDestructive } from '@/ui/confirm';
 import { date } from '@/ui/format';
 import { Row, Section } from '@/ui/List';
+import { useLoaded } from '@/ui/Loader';
 import { Screen } from '@/ui/Screen';
-import { Empty, ErrorState, Notice, Skeleton } from '@/ui/States';
+import { Empty, ErrorState, Notice } from '@/ui/States';
 import { SwipeRow } from '@/ui/SwipeRow';
-import { T } from '@/ui/Text';
 
 /** Mirrors the backend's limits; the server is what enforces them. */
 const LIMIT = { free: 3, paid: 20 };
@@ -42,6 +42,7 @@ export default function Resumes() {
   });
   const remove = useMutation({ mutationFn: (id: string) => api.deleteResume(id), onSettled: refresh });
 
+  const loaded = useLoaded(!!resumes.data);
   const own = resumes.data?.filter((r) => !r.is_template) ?? [];
   const templates = resumes.data?.filter((r) => r.is_template) ?? [];
   const limit = me.data?.is_paid ? LIMIT.paid : LIMIT.free;
@@ -52,25 +53,26 @@ export default function Resumes() {
   return (
     <Screen
       title="Resumes"
+      subtitle={resumes.data && `${own.length} of ${limit} versions used${full ? '. Delete one to add another.' : ''}`}
+      loading={
+        upload.isPending
+          ? { action: 'pack', label: 'Reading your PDF' }
+          : !resumes.error && !loaded && { action: 'pack', label: 'Getting your resumes' }
+      }
       inTabs
       refreshing={resumes.isRefetching}
       onRefresh={() => void resumes.refetch()}
       footer={
         resumes.data && !full ? (
-          <Button label={upload.isPending ? 'Reading your PDF…' : 'Upload a PDF'} icon="upload_file" busy={upload.isPending} onPress={() => upload.mutate()} />
+          <Button label="Upload a PDF" icon="upload_file" onPress={() => upload.mutate()} />
         ) : undefined
       }
     >
       <Notice tone="destructive" text={error ? message(error) : ''} />
       {resumes.error ? (
         <ErrorState error={resumes.error} retry={() => void resumes.refetch()} />
-      ) : !resumes.data ? (
-        <Skeleton />
-      ) : (
+      ) : !resumes.data ? null : (
         <>
-          <T variant="callout" tone="secondary">
-            {own.length} of {limit} versions used{full ? '. Delete one to add another.' : ''}
-          </T>
           {own.length ? (
             <Section>
               {own.map((r) => (

@@ -34,6 +34,7 @@
   --a-side: #131315;
   --logo-case: #f1e8d7;
   --logo-rocket: #1f6f54;
+  --edge: #b3aa99;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }
@@ -63,6 +64,7 @@
   --a-side: #f1e8d7;
   --logo-case: #1f6f54;
   --logo-rocket: #f1e8d7;
+  --edge: #1b1b1d;
   color-scheme: light;
 }
 
@@ -171,8 +173,29 @@ ol {
   text-align: center;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: boxed, on a solid lower edge they sink onto, as in the apps ---------- */
 
+.btn,
+.icon-btn {
+  border: 1.5px solid var(--edge);
+  background: var(--surface);
+  box-shadow: 0 3px 0 var(--edge);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.11s var(--ease), box-shadow 0.11s var(--ease), background 0.15s;
+}
+.btn:active,
+.icon-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
+}
+@media (hover: hover) {
+  .btn:hover:not(:active),
+  .icon-btn:hover:not(:active) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--edge);
+  }
+}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -180,26 +203,15 @@ ol {
   gap: 8px;
   height: 40px;
   padding: 0 18px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
 }
 .btn-primary {
   background: var(--primary);
   color: var(--primary-fg);
-}
-.btn-primary:hover {
-  opacity: 0.88;
-}
-.btn-ghost {
-  border-color: var(--border-strong);
-}
-.btn-ghost:hover {
-  background: var(--muted);
 }
 .btn-sm {
   height: 34px;
@@ -207,7 +219,7 @@ ol {
   font-size: 14px;
 }
 .btn-lg {
-  height: 46px;
+  height: 48px;
   padding: 0 22px;
   font-size: 16px;
 }
@@ -220,14 +232,7 @@ ol {
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-.icon-btn:hover {
-  background: var(--muted);
+  border-radius: 10px;
 }
 
 /* ---------- Nav ---------- */
@@ -320,7 +325,7 @@ ol {
 }
 
 /* the hero has the same button right below */
-@media (max-width: 359px) {
+@media (max-width: 389px) {
   .nav-actions .btn {
     display: none;
   }
@@ -790,8 +795,14 @@ h3 {
   background: var(--a-primary);
   color: var(--a-pfg);
 }
+.pbtn,
 .obtn {
-  border: 1px solid var(--a-border);
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--edge);
+}
+.obtn {
+  background: var(--a-card);
 }
 .pbtn.full {
   width: 100%;
@@ -1473,8 +1484,10 @@ h3 {
   background: #1f6f54;
   color: #fbf7ef;
 }
+.xbtn,
 .xobtn {
-  border: 1px solid #e2d7c2;
+  border: 1.5px solid #1b1b1d;
+  box-shadow: 0 3px 0 #1b1b1d;
 }
 .xresult {
   display: grid;
@@ -1614,9 +1627,9 @@ h3 {
   gap: 4px;
   margin-top: 36px;
   padding: 4px;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--edge);
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--muted);
 }
 .period button {
   display: inline-flex;
@@ -2176,6 +2189,7 @@ h3 {
 }
 /* gold on pine: the one loud button on the page */
 .final .btn-primary {
+  --edge: #1b1b1d;
   background: var(--accent);
   color: #1b1b1d;
 }
@@ -2256,10 +2270,10 @@ h3 {
 .jj-ring {
   position: absolute;
   /* on the border, not inside it */
-  inset: -1px;
+  inset: -1.5px;
   z-index: 2;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
+  width: calc(100% + 3px);
+  height: calc(100% + 3px);
 }
 .jj-logo * {
   transform-box: view-box;

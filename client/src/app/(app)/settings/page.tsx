@@ -7,6 +7,7 @@ import { useMe, useModels, useSettings } from '@/api/queries';
 import { Button } from '@/components/atoms/Button';
 import { Card } from '@/components/atoms/Card';
 import { Alert } from '@/components/molecules/Alert';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import {
   choiceFrom,
@@ -35,7 +36,7 @@ function Appearance() {
           }}
           className={cx(
             'flex flex-col gap-2 rounded-lg border p-3 font-medium capitalize',
-            theme === t ? 'border-primary ring-primary ring-1' : 'hover:bg-muted',
+            theme === t ? 'box' : 'transition-colors hover:bg-muted',
           )}
         >
           {/* a small picture of the app in that theme */}
@@ -64,9 +65,10 @@ export default function Settings() {
     onSuccess: () => cache.invalidateQueries({ queryKey: ['settings'] }),
   });
 
+  const loaded = useLoaded(!!me.data && !!models.data && !!settings.data);
   const error = me.error || models.error || settings.error;
   if (error) return <Alert>{describeError(error)}</Alert>;
-  if (!me.data || !models.data || !settings.data) return null;
+  if (!loaded || !me.data || !models.data || !settings.data) return <Loader action="key" label="Unlocking your settings" />;
   const locked = !me.data.is_paid && me.data.credits_left === 0;
   const choice = picked ?? choiceFrom(settings.data, locked);
 

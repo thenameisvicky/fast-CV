@@ -32,8 +32,8 @@ Load it: `chrome://extensions` or `brave://extensions` → Developer mode → **
 | `src/entrypoints/options` | your API keys, local model, hidden and added sites |
 | `src/lib` | messages, page reading, tailoring with your own key or a local model |
 | `src/ui` | the panel: a first screen of boxed rows, each opening its own screen |
-| `src/ui/logo.{ts,css}` | the animated logo, drawn once and used everywhere |
 | `../client/src/components/common/shared` | the API client, shared with the dashboard |
+| `../client/src/components/common/shared/web` | the animated logo and loaders, shared with the dashboard |
 
 The extension only does what belongs beside a job posting. Resumes, the job tracker, plans and
 account settings are on the dashboard; the panel links there.

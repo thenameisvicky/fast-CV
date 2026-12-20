@@ -3,13 +3,13 @@ import { ArrowLeft, Ellipsis, House, X } from 'lucide-react';
 import { browser } from '#imports';
 import { useEffect, useState, type ReactNode } from 'react';
 import { call } from '@/lib/rpc';
-import { Alert, Button, Logo, Stage } from './atoms';
+import { Alert, Button, Loader, Logo, Stage } from './atoms';
 import { openDashboard, openWelcome, refresh, useAccount } from './data';
 import { closeFrame, inFrame } from './frame';
 import { Craft } from './Craft';
 import { SignIn } from './SignIn';
 
-const iconButton = 'grid size-8 place-items-center rounded-lg hover:bg-muted';
+const iconButton = 'grid size-8 place-items-center rounded-lg transition-colors hover:bg-muted';
 
 /** The full logo animation plays the first time the panel opens after the browser starts. */
 function useIntro(): boolean | undefined {
@@ -30,7 +30,7 @@ function useIntro(): boolean | undefined {
 function Menu({ signedIn, children }: { signedIn: boolean; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const logout = useMutation({ mutationFn: () => call('logout'), onSuccess: refresh });
-  const item = 'flex w-full rounded-lg px-3 py-2 text-left font-medium hover:bg-muted';
+  const item = 'flex w-full rounded-lg px-3 py-2 text-left font-medium transition-colors hover:bg-muted';
   return (
     <div className="relative" onKeyDown={(e) => e.key === 'Escape' && (setOpen(false), e.stopPropagation())}>
       <button type="button" aria-label="More" aria-expanded={open} className={iconButton} onClick={() => setOpen(!open)}>
@@ -39,7 +39,7 @@ function Menu({ signedIn, children }: { signedIn: boolean; children?: ReactNode 
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="box absolute top-10 right-0 z-20 w-52 p-1 [&_button]:w-full" onClick={() => setOpen(false)}>
+          <div className="box pop absolute top-10 origin-top-right right-0 z-20 w-52 p-1 [&_button]:w-full" onClick={() => setOpen(false)}>
             <button type="button" className={item} onClick={() => browser.runtime.openOptionsPage()}>
               Keys and settings
             </button>
@@ -117,13 +117,13 @@ export function Panel({ extra }: { extra?: ReactNode }) {
         </>
       )}
       {!data && !error && (
-        <div role="status" aria-label="Loading" className="skeleton space-y-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="bg-muted h-14 rounded-xl" />
-          ))}
+        <Loader action="pack" label="Getting your resumes" />
+      )}
+      {data && (
+        <div className="screen">
+          <SignIn />
         </div>
       )}
-      {data && <SignIn />}
     </div>
   );
 }

@@ -214,3 +214,40 @@
     transform: translate(1.5px, -1.5px);
   }
 }
+
+/* what the case works with while something loads (scenes.ts) */
+.jj-scene {
+  --jj-ink: #1b1b1d;
+  display: block;
+  flex: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.jj-prop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.jj-scene .jj-gold {
+  fill: #caa228;
+  stroke: var(--jj-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.jj-paper {
+  fill: #fffdf8;
+  stroke: var(--jj-ink);
+  stroke-width: 3;
+}
+.jj-lines {
+  fill: none;
+  stroke: #1b1b1d;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.jj-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  opacity: 0.4;
+}

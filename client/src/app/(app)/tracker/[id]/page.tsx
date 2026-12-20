@@ -6,11 +6,12 @@ import { useState } from 'react';
 import { ApiError, describeError, MODE_LABELS, type ResumeContent } from '@jumpjob/shared';
 import { api } from '@/api';
 import { Badge } from '@/components/atoms/Badge';
-import { Button, ButtonLink } from '@/components/atoms/Button';
+import { Button, buttonLook, ButtonLink } from '@/components/atoms/Button';
 import { Card } from '@/components/atoms/Card';
 import { ResumeEditor, tidy } from '@/components/common/ResumeEditor';
 import { Alert } from '@/components/molecules/Alert';
 import { EmptyState } from '@/components/molecules/EmptyState';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { PdfPreview } from '@/components/molecules/PdfPreview';
 import { StatusSelect } from '@/components/molecules/StatusSelect';
@@ -33,6 +34,7 @@ export default function Application() {
     retryDelay: 1000,
   });
 
+  const loaded = useLoaded(!!wire);
   const refreshList = () => cache.invalidateQueries({ queryKey: ['wires'] });
   const save = useMutation({
     mutationFn: (content: ResumeContent) => api.updateWire(id, { result: tidy(content) }),
@@ -56,8 +58,8 @@ export default function Application() {
     mutationFn: async () => saveBlob(await api.wirePdf(id), 'resume.pdf'),
   });
 
-  if (!wire) {
-    if (!error || isFetching) return <p className="text-muted-foreground">Opening…</p>;
+  if (!loaded || !wire) {
+    if (wire || !error || isFetching) return <Loader action="print" label="Opening this application" />;
     return (
       <Card className="flex-1">
         <EmptyState
@@ -93,7 +95,7 @@ export default function Application() {
                 href={safeUrl(wire.job_url)}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="hover:bg-muted inline-flex h-9 items-center gap-2 rounded-md border px-4 font-medium"
+                className={buttonLook({ variant: 'outline' })}
               >
                 <ExternalLink size={16} /> Job posting
               </a>

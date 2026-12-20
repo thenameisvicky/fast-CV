@@ -10,15 +10,17 @@ import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
 import { Icon } from '@/ui/Icon';
 import { Row, Section } from '@/ui/List';
+import { useLoaded } from '@/ui/Loader';
 import { Screen } from '@/ui/Screen';
 import { Segmented } from '@/ui/Segmented';
-import { ErrorState, Notice, Skeleton } from '@/ui/States';
+import { ErrorState, Notice } from '@/ui/States';
 
 export default function ModelAndKey() {
   const cache = useQueryClient();
   const prefs = usePrefs();
   const models = useModels();
   const { mode } = useMode();
+  const loaded = useLoaded(mode === 'byo' || !!models.data || !!models.error);
   const vendor = prefs.vendor ?? 'gemini';
   const [key, setTyped] = useState('');
   const [saved, setSaved] = useState(false);
@@ -42,7 +44,7 @@ export default function ModelAndKey() {
   }
 
   return (
-    <Screen title="Model and key" back>
+    <Screen title="Model and key" subtitle="What writes your resumes" back loading={!loaded && { action: 'key', label: 'Unlocking your settings' }}>
       <Segmented
         value={mode}
         onChange={(next) => setPrefs({ mode: next })}
@@ -55,9 +57,7 @@ export default function ModelAndKey() {
       {mode === 'managed' ? (
         models.error ? (
           <ErrorState error={models.error} retry={() => void models.refetch()} />
-        ) : !models.data ? (
-          <Skeleton />
-        ) : (
+        ) : !models.data ? null : (
           <Section title="We run the model and you spend credits">
             {models.data.map((m) => (
               <Row

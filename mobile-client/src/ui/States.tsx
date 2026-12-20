@@ -1,30 +1,12 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { message } from '@/api';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { LINE, MOTION_MS, radius, space } from '@/theme/tokens';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { T } from './Text';
-
-/** Grey rows while loading. Still when the phone asks for less motion. */
-export function Skeleton({ rows = 3 }: { rows?: number }) {
-  const { colors } = useTheme();
-  const still = useReducedMotion();
-  const fade = useSharedValue(1);
-  useEffect(() => {
-    if (!still) fade.value = withRepeat(withTiming(0.4, { duration: 700 }), -1, true);
-  }, [fade, still]);
-  const style = useAnimatedStyle(() => ({ opacity: fade.value }));
-  return (
-    <Animated.View style={[styles.gap, style]} accessibilityLabel="Loading">
-      {Array.from({ length: rows }, (_, i) => (
-        <View key={i} style={[styles.bone, { backgroundColor: colors.muted }]} />
-      ))}
-    </Animated.View>
-  );
-}
 
 export function Empty({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: ReactNode }) {
   const { colors } = useTheme();
@@ -53,19 +35,17 @@ export function Notice({ text, tone, children }: { text: string; tone?: 'destruc
   const { colors } = useTheme();
   if (!text) return null;
   return (
-    <View accessibilityRole="alert" style={[styles.notice, { borderColor: tone ? colors.destructive : colors.border, backgroundColor: colors.muted }]}>
+    <Animated.View accessibilityRole="alert" entering={FadeInDown.duration(MOTION_MS)} style={[styles.notice, { borderColor: tone ? colors.destructive : colors.border, backgroundColor: colors.muted }]}>
       <T variant="callout" tone={tone ?? 'text'}>
         {text}
       </T>
       {children}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  gap: { gap: space.m },
-  bone: { height: 64, borderRadius: radius.m },
-  empty: { alignItems: 'center', gap: space.s, padding: space.xl, borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.m },
+  empty: { alignItems: 'center', gap: space.s, padding: space.xl, borderWidth: LINE, borderStyle: 'dashed', borderRadius: radius.m },
   center: { textAlign: 'center' },
-  notice: { gap: space.s, padding: space.m, borderRadius: radius.m, borderWidth: 1 },
+  notice: { gap: space.s, padding: space.m, borderRadius: radius.m, borderWidth: LINE },
 });

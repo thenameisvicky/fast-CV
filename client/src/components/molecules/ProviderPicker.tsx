@@ -65,8 +65,8 @@ export function ProviderPicker({
               disabled={disabled}
               onClick={() => onChange({ ...value, provider: o.id, model: '' })}
               className={cx(
-                'flex items-center gap-3 rounded-lg border p-4 text-left last:@md:col-span-2 disabled:cursor-not-allowed disabled:opacity-60',
-                selected ? 'border-primary ring-primary ring-1' : 'hover:bg-muted',
+                'flex items-center gap-3 rounded-xl border-[1.5px] p-4 transition-colors text-left last:@md:col-span-2 disabled:cursor-not-allowed disabled:opacity-60',
+                selected ? 'box' : 'hover:border-foreground',
               )}
             >
               <Icon size={18} aria-hidden />

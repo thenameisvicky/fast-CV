@@ -7,6 +7,7 @@ import { useMe, useResumes } from '@/api/queries';
 import { Button } from '@/components/atoms/Button';
 import { Card } from '@/components/atoms/Card';
 import { Alert } from '@/components/molecules/Alert';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { PdfDrop } from '@/components/molecules/PdfDrop';
 import { ResumeSheet } from '@/components/molecules/ResumeSheet';
@@ -19,6 +20,7 @@ export default function Resumes() {
   const { data: resumes, error } = useResumes();
   const { data: me } = useMe();
   const { confirm, toast } = useFeedback();
+  const loaded = useLoaded(!!resumes && !!me);
   const open = (id: string) => router.push(`/resumes/${id}`);
 
   const action = useMutation({
@@ -27,7 +29,7 @@ export default function Resumes() {
   });
 
   if (error) return <Alert>{describeError(error)}</Alert>;
-  if (!resumes || !me) return null;
+  if (!loaded || !resumes || !me) return <Loader action="pack" label="Getting your resumes" />;
   const own = resumes.filter((r) => !r.is_template);
   const limit = planOf(me.is_paid ? me.plan : 'free').limits.versions;
   const full = own.length >= limit;

@@ -3,10 +3,10 @@ import type { ButtonHTMLAttributes, ComponentProps } from 'react';
 import { cx } from '@/utils/format';
 
 const VARIANTS = {
-  default: 'bg-primary text-primary-foreground hover:opacity-90',
-  outline: 'border bg-background hover:bg-muted',
-  ghost: 'hover:bg-muted',
-  destructive: 'border bg-background text-destructive hover:bg-muted',
+  default: 'box box-press bg-primary text-primary-foreground',
+  outline: 'box box-press',
+  ghost: 'rounded-lg transition-colors hover:bg-muted',
+  destructive: 'box box-press text-destructive',
 };
 const SIZES = { sm: 'h-8 px-3', md: 'h-9 px-4', icon: 'size-9' };
 
@@ -15,9 +15,9 @@ export interface Look {
   size?: keyof typeof SIZES;
 }
 
-const look = ({ variant = 'default', size = 'md' }: Look, extra?: string) =>
+export const buttonLook = ({ variant = 'default', size = 'md' }: Look, extra?: string) =>
   cx(
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap',
+    'inline-flex shrink-0 items-center justify-center gap-2 font-semibold whitespace-nowrap',
     'disabled:cursor-not-allowed disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],
@@ -36,7 +36,7 @@ export function Button({
       type="button"
       {...props}
       disabled={busy || props.disabled}
-      className={look({ variant, size }, className)}
+      className={buttonLook({ variant, size }, className)}
     />
   );
 }
@@ -47,5 +47,5 @@ export function ButtonLink({
   className,
   ...props
 }: Look & ComponentProps<typeof Link>) {
-  return <Link {...props} className={look({ variant, size }, className)} />;
+  return <Link {...props} className={buttonLook({ variant, size }, className)} />;
 }

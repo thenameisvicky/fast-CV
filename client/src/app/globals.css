@@ -19,6 +19,8 @@
   --brand-foreground: #f1e8d7;
   --logo-case: var(--brand);
   --logo-rocket: var(--brand-foreground);
+  --edge: #1b1b1d;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -38,6 +40,7 @@
   --brand-foreground: #f1e8d7;
   --logo-case: var(--brand-foreground);
   --logo-rocket: var(--brand);
+  --edge: #b3aa99;
   color-scheme: dark;
 }
 
@@ -90,4 +93,98 @@ select:not(:disabled) {
 :focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
+}
+
+/* Everything you press is a box with a solid lower edge, as in the extension. */
+@layer components {
+  .box {
+    @apply bg-card rounded-xl border-[1.5px];
+    border-color: var(--edge);
+    box-shadow: 0 3px 0 var(--edge);
+  }
+  .box-press {
+    transition:
+      transform 110ms var(--ease),
+      box-shadow 110ms var(--ease);
+  }
+  .box-press:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--edge);
+  }
+  .box-press:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--edge);
+  }
+}
+
+/* the animated logo (shared/web) in this theme's colours */
+:root .jj-logo {
+  --jj-case: var(--logo-case);
+  --jj-rocket: var(--logo-rocket);
+}
+.dark .jj-logo {
+  --jj-edge: none;
+  --jj-wire: var(--jj-hot);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* what a page shows rises in, one block after the other */
+  .page > * {
+    animation: rise 420ms var(--ease) backwards;
+  }
+  .page > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .page > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .page > :nth-child(n + 4) {
+    animation-delay: 150ms;
+  }
+  .page > .loader,
+  .fade,
+  .pop::backdrop {
+    animation: fade 250ms ease-out backwards;
+  }
+  .pop {
+    animation: pop 240ms var(--ease) backwards;
+  }
+  .slide-in {
+    animation: slide-in 260ms var(--ease);
+  }
+  .grow-x {
+    transform-origin: left;
+    animation: grow-x 700ms 200ms var(--ease) backwards;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
 }

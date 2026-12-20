@@ -1,6 +1,6 @@
 # JumpJob for Android
 
-The phone app: craft a resume for a job, track applications, keep your resumes. It uses the same backend as the dashboard and the extension, and the same [API client](../client/src/components/common/shared/README.md).
+The phone app: track applications, craft a resume for a job, keep your resumes. It opens on the tracker, one stage per page: swipe sideways for the next stage. It uses the same backend as the dashboard and the extension, and the same [API client](../client/src/components/common/shared/README.md).
 
 Expo SDK 58, TypeScript, npm. Android only.
 
@@ -90,9 +90,11 @@ npm test
 | Path | What it holds |
 |---|---|
 | `src/app/` | screens (expo-router) |
-| `src/ui/` | buttons, fields, lists, sheets |
+| `src/ui/` | buttons, fields, lists, sheets, the tab bar |
+| `src/ui/LogoMotion.tsx` | the moving logo of the loading pages; each page names its scene from the shared `scenes.ts` |
 | `src/api/` | session, queries, crafting, PDF files |
-| `src/haptics.ts` | every vibration and when it happens |
+| `src/haptics.ts` | every vibration and when it happens; off until switched on under Account |
+| `assets/logo-motion.otf` | the rocket and lightning shapes, as letters of a font; made by `scripts/logo-font.mjs` |
 | `src/theme/` | emerald, gold and alabaster colours, type, spacing |
 | `plugins/with-share-text.js` | puts the app in Android's Share menu |
 

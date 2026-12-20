@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { DEFAULT_LOCAL_URL, DEFAULT_MODELS, type Vendor } from '@jumpjob/shared';
 import { call } from '@/lib/rpc';
 import { store, type Launcher, type Prefs } from '@/lib/store';
-import { Alert, Button, control, Field, Logo } from '@/ui/atoms';
+import { Alert, Button, control, Field, Loader, Logo } from '@/ui/atoms';
 import { mount } from '@/ui/mount';
 
 const VENDORS: { id: Vendor; label: string }[] = [
@@ -91,7 +91,7 @@ function Sites({ launcher, reload }: { launcher: Launcher; reload: () => void })
         {items.map((item) => (
           <li key={item} className="flex items-center justify-between gap-2 p-2">
             <span className="truncate">{item}</span>
-            <Button variant="ghost" onClick={() => onClick(item)}>
+            <Button variant="outline" className="h-8!" onClick={() => onClick(item)}>
               {action}
             </Button>
           </li>
@@ -125,9 +125,15 @@ function Options() {
     queryFn: async () => ({ prefs: await store.prefs(), launcher: await store.launcher() }),
   });
   const logout = useMutation({ mutationFn: () => call('logout') });
-  if (!data) return null;
+  if (!data) {
+    return (
+      <main className="mx-auto max-w-2xl p-6">
+        <Loader action="key" label="Unlocking your settings" />
+      </main>
+    );
+  }
   return (
-    <main className="mx-auto max-w-2xl space-y-5 p-6">
+    <main className="rise mx-auto max-w-2xl space-y-5 p-6">
       <h1 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
         <Logo size={40} /> Keys and settings
       </h1>

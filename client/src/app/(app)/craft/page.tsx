@@ -11,8 +11,10 @@ import { Card } from '@/components/atoms/Card';
 import { Input, Select, Textarea } from '@/components/atoms/Input';
 import { Alert } from '@/components/molecules/Alert';
 import { Field } from '@/components/molecules/Field';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { ResumeSheet } from '@/components/molecules/ResumeSheet';
+import { cx } from '@/utils/format';
 
 export default function Craft() {
   const router = useRouter();
@@ -31,9 +33,10 @@ export default function Craft() {
     },
   });
 
+  const loaded = useLoaded(!!me.data && !!resumes.data && !!models.data);
   const loadError = me.error || resumes.error || models.error;
   if (loadError) return <Alert>{describeError(loadError)}</Alert>;
-  if (!me.data || !resumes.data || !models.data) return null;
+  if (!loaded || !me.data || !resumes.data || !models.data) return <Loader action="launch" label="Getting ready to craft" />;
 
   const own = resumes.data.filter((r) => !r.is_template);
   const locked = !me.data.is_paid && me.data.credits_left === 0;
@@ -53,7 +56,10 @@ export default function Craft() {
 
   return (
     <>
-      <PageHeader title="Craft a resume" description="Paste the job description" />
+      {craft.isPending && <Loader action="craft" size={140} label="Crafting your resume. This can take a minute." />}
+      {/* hidden, not gone: a craft that fails comes back to what was typed */}
+      <div className={cx('page contents', craft.isPending && 'hidden!')}>
+        <PageHeader title="Craft a resume" description="Paste the job description" />
         <form onSubmit={submit} noValidate className="grid flex-1 gap-4 @3xl:grid-cols-[minmax(0,1fr)_380px]">
           <Card title="Job description" className="min-h-96">
             <Textarea
@@ -110,12 +116,13 @@ export default function Craft() {
               <Alert>{craft.error && !Object.keys(fields).length ? describeError(craft.error) : ''}</Alert>
               <Button type="submit" busy={craft.isPending} disabled={locked || !own.length} className="w-full">
                 <Sparkles size={16} />
-                {craft.isPending ? 'Crafting, this can take a minute…' : 'Craft resume'}
+                Craft resume
               </Button>
               <p className="text-muted-foreground text-center text-xs">{me.data.credits_left} credits left</p>
             </div>
           </Card>
         </form>
+      </div>
     </>
   );
 }

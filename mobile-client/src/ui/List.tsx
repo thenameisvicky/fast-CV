@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { LINE, radius, space } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { T } from './Text';
 
@@ -71,7 +71,7 @@ export function Row({
 
 const styles = StyleSheet.create({
   section: { gap: space.s },
-  box: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.m, overflow: 'hidden' },
+  box: { borderWidth: LINE, borderRadius: radius.m, overflow: 'hidden' },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.s },
   text: { flex: 1 },
   value: { flexShrink: 1, textAlign: 'right' },

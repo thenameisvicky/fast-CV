@@ -4,7 +4,8 @@ import { createStore } from './create';
 
 export interface Prefs {
   theme: 'system' | 'light' | 'dark';
-  haptics: boolean;
+  /** off until the person turns it on */
+  vibrate: boolean;
   /** Managed or own key; a phone runs no local model. */
   mode?: 'managed' | 'byo';
   vendor?: Vendor;
@@ -15,7 +16,7 @@ export interface Prefs {
 }
 
 const KEY = 'jumpjob.prefs';
-const store = createStore<Prefs>({ theme: 'system', haptics: true, modelNames: {} });
+const store = createStore<Prefs>({ theme: 'system', vibrate: false, modelNames: {} });
 
 export const usePrefs = store.use;
 export const getPrefs = store.get;

@@ -9,6 +9,7 @@ import { useMe, useModels, useResumes, useSettings } from '@/api/queries';
 import { Button, ButtonLink } from '@/components/atoms/Button';
 import { Logo } from '@/components/atoms/Logo';
 import { Alert } from '@/components/molecules/Alert';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PdfDrop } from '@/components/molecules/PdfDrop';
 import {
   choiceFrom,
@@ -55,7 +56,7 @@ function Frame({ step, children, footer }: { step: number; children: ReactNode; 
         </>
       }
     >
-      <div className="flex flex-1 flex-col gap-5">
+      <div key={step} className="page flex flex-1 flex-col gap-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{STEPS[step]!.title}</h1>
           <p className="text-muted-foreground">{STEPS[step]!.text}</p>
@@ -92,7 +93,7 @@ function Wizard() {
     },
   });
 
-  if (!me || !models || !settings || !resumes) return null;
+  if (!me || !models || !settings || !resumes) return <Loader full action="launch" label="Packing your case" />;
   const locked = !me.is_paid && me.credits_left === 0;
   const choice = picked ?? choiceFrom(settings, locked);
   const own = resumes.filter((r) => !r.is_template);
@@ -186,5 +187,5 @@ export default function Onboarding() {
     );
   }, [router]);
 
-  return ready ? <Wizard /> : null;
+  return ready ? <Wizard /> : <Loader full action="launch" label="Packing your case" />;
 }

@@ -3,7 +3,7 @@ import { DASHBOARD_URL } from '@/lib/config';
 import { extractJob } from '@/lib/jd';
 import { JOB_SITES } from '@/lib/sites';
 import type { FrameMessage } from '@/ui/frame';
-import { drawLogo } from '@/ui/logo';
+import { drawLogo } from '@jumpjob/logo';
 import './style.css';
 
 type State = { bottom: number; hiddenHosts: string[] };

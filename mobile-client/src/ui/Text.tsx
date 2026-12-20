@@ -7,7 +7,7 @@ export function T({
   tone = 'text',
   style,
   ...props
-}: TextProps & { variant?: TypeRole; tone?: 'text' | 'secondary' | 'destructive' | 'onPrimary' }) {
+}: TextProps & { variant?: TypeRole; tone?: 'text' | 'secondary' | 'destructive' | 'onPrimary' | 'primary' }) {
   const { colors } = useTheme();
   return (
     <Text

@@ -11,7 +11,10 @@ export default defineConfig({
   outDir: 'dist',
   modules: ['@wxt-dev/module-react'],
   imports: false,
-  alias: { '@jumpjob/shared': path.resolve(__dirname, '../client/src/components/common/shared/index.ts') },
+  alias: {
+    '@jumpjob/shared': path.resolve(__dirname, '../client/src/components/common/shared/index.ts'),
+    '@jumpjob/logo': path.resolve(__dirname, '../client/src/components/common/shared/web/index.ts'),
+  },
   vite: () => ({
     plugins: [tailwindcss()],
     // the shared API client lives in ../client; give it this app's zod

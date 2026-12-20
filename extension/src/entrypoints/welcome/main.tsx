@@ -25,7 +25,7 @@ const usePinned = () =>
 /** A set-up step. It ticks itself when the thing is really done, and opens when its turn comes. */
 function Step({ number, title, done, open, children }: { number: number; title: string; done: boolean; open: boolean; children: ReactNode }) {
   return (
-    <li className={cx('rounded-xl border-[1.5px] p-4', open ? 'box' : 'border-foreground/25')} aria-current={open ? 'step' : undefined}>
+    <li className={cx('rounded-xl border-[1.5px] p-4 transition-[border-color,box-shadow] duration-300', open ? 'box' : 'border-foreground/25')} aria-current={open ? 'step' : undefined}>
       <div className="flex items-center gap-3">
         <span
           className={cx(

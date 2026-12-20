@@ -45,7 +45,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             if (node && !node.open) node.showModal();
           }}
           onCancel={() => answer(false)}
-          className="bg-card text-foreground m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border p-6 shadow-lg backdrop:bg-black/50"
+          className="box pop text-foreground m-auto w-[calc(100%-2rem)] max-w-md p-6 backdrop:bg-black/50"
         >
           <h2 className="text-lg font-semibold">{ask.title}</h2>
           <p className="text-muted-foreground mt-1">{ask.message}</p>
@@ -61,8 +61,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       )}
       {message && (
         <p
+          key={message.id}
           role="status"
-          className="bg-card fixed right-4 bottom-4 z-50 rounded-lg border px-4 py-3 shadow-lg"
+          className="box pop fixed right-4 bottom-5 z-50 px-4 py-3 font-medium"
         >
           {message.text}
         </p>

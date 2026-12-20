@@ -6,8 +6,9 @@ import { setPrefs, usePrefs } from '@/store/prefs';
 import { Button } from '@/ui/Button';
 import { confirmDestructive } from '@/ui/confirm';
 import { ResumeText } from '@/ui/ResumeText';
+import { useLoaded } from '@/ui/Loader';
 import { Screen } from '@/ui/Screen';
-import { ErrorState, Notice, Skeleton } from '@/ui/States';
+import { ErrorState, Notice } from '@/ui/States';
 
 export default function ResumeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,6 +16,7 @@ export default function ResumeScreen() {
   const cache = useQueryClient();
   const prefs = usePrefs();
   const { data, error, refetch } = useQuery({ queryKey: ['resume', id], queryFn: () => api.resume(id) });
+  const loaded = useLoaded(!!data);
   const share = useMutation({ mutationFn: () => sharePdf(api.pdf(data!.content)) });
   const remove = useMutation({
     mutationFn: () => api.deleteResume(id),
@@ -29,6 +31,7 @@ export default function ResumeScreen() {
     <Screen
       title={data?.name ?? 'Resume'}
       back
+      loading={!error && !loaded && { action: 'print', label: 'Opening this resume' }}
       footer={
         data && (
           <>
@@ -45,9 +48,7 @@ export default function ResumeScreen() {
       <Notice tone="destructive" text={failure ? message(failure) : ''} />
       {error ? (
         <ErrorState error={error} retry={() => void refetch()} />
-      ) : !data ? (
-        <Skeleton rows={4} />
-      ) : (
+      ) : !data ? null : (
         <>
           <ResumeText content={data.content} />
           <Button

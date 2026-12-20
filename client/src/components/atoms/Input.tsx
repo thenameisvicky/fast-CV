@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes 
 import { cx } from '@/utils/format';
 
 const base =
-  'w-full rounded-md border bg-background px-3 text-sm placeholder:text-muted-foreground';
+  'w-full rounded-lg border-[1.5px] bg-background px-3 text-sm transition-colors placeholder:text-muted-foreground focus:border-foreground';
 
 export const Input = ({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) => (
   <input {...props} className={cx(base, 'h-9', className)} />

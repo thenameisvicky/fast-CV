@@ -2,7 +2,8 @@ import * as Haptics from 'expo-haptics';
 import { getPrefs } from '@/store/prefs';
 
 /**
- * Every vibration in the app, by the moment that causes it. There is none for ordinary taps.
+ * Every vibration in the app, by the moment that causes it. There is none for ordinary taps, and
+ * none at all until the person switches haptics on under Account.
  * These use Android's own feedback, which stays silent when the phone's touch feedback is off.
  */
 const EVENTS = {
@@ -19,7 +20,7 @@ const EVENTS = {
 export type HapticEvent = keyof typeof EVENTS;
 
 export function haptic(event: HapticEvent) {
-  if (!getPrefs().haptics) return;
+  if (!getPrefs().vibrate) return;
   // older phones lack some effects; a missing buzz is not an error
   void Haptics.performAndroidHapticsAsync(EVENTS[event]).catch(() => {});
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { describeError, type Run } from '@jumpjob/shared';
 import { api } from '@/api';
 import { Alert } from './Alert';
+import { Loader } from './Loader';
 
 /** PDF of a saved result, or of resume content. `version` asks for a fresh copy. */
 export function PdfPreview({
@@ -36,13 +37,13 @@ export function PdfPreview({
   }, [version]);
 
   if (error) return <Alert>{error}</Alert>;
-  if (!url) return <p className="text-muted-foreground grid flex-1 place-items-center p-8">Preparing the preview…</p>;
+  if (!url) return <Loader action="print" label="Printing the preview" />;
   return (
     <iframe
       title="Resume preview"
       // fit the page to the width, without the viewer's side panel
       src={`${url}#navpanes=0&view=FitH`}
-      className="w-full flex-1 rounded-lg border bg-white"
+      className="fade w-full flex-1 rounded-lg border bg-white"
     />
   );
 }

@@ -1,6 +1,6 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { drawLogo, type Motion } from './logo';
+import { drawLoader, drawLogo, type Loading, type Motion } from '@jumpjob/logo';
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 
@@ -16,11 +16,22 @@ export function Logo({ size, motion = 'once' }: { size: number; motion?: Motion 
   );
 }
 
-/** The dark board the big logo plays on. */
-export const Stage = ({ motion, size = 96, className, children }: { motion?: Motion; size?: number; className?: string; children?: ReactNode }) => (
-  <div className={cx('stage jj-dark', className)}>
-    <Logo size={size} motion={motion} />
-    {children}
+/** The dark board the big logo plays on, doing whatever is being waited for. */
+export function Stage({ action = 'launch', size = 96, className, children }: { action?: Loading; size?: number; className?: string; children?: ReactNode }) {
+  const holder = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => holder.current!.replaceChildren(drawLoader(size, action)), [size, action]);
+  return (
+    <div className={cx('stage jj-dark', className)}>
+      <span key={action} ref={holder} className="fade" />
+      {children}
+    </div>
+  );
+}
+
+export const Loader = ({ action, label }: { action: Loading; label: string }) => (
+  <div role="status" className="stage jj-dark late h-60">
+    <Stage action={action} className="size-full" />
+    <p className="absolute inset-x-0 bottom-3 text-center font-medium">{label}</p>
   </div>
 );
 
@@ -36,7 +47,7 @@ export function Button({
       className={cx(
         'inline-flex items-center justify-center gap-2 px-3 font-semibold',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        variant === 'ghost' ? 'hover:bg-muted h-9 rounded-lg' : 'box box-press h-11',
+        variant === 'ghost' ? 'hover:bg-muted h-9 rounded-lg transition-colors' : 'box box-press h-11',
         variant === 'default' && 'bg-primary! text-primary-foreground',
         className,
       )}
@@ -115,7 +126,7 @@ export function Choice({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'flex w-full items-center gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50',
+        'flex w-full items-center gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left transition-[border-color,box-shadow] duration-200 disabled:cursor-not-allowed disabled:opacity-50',
         checked ? 'box' : 'border-foreground/25 bg-card hover:border-foreground',
       )}
     >
@@ -123,7 +134,7 @@ export function Choice({
         aria-hidden
         className={cx('grid size-4 shrink-0 place-items-center rounded-full border-[1.5px]', checked ? 'border-foreground' : 'border-foreground/40')}
       >
-        {checked && <span className="bg-primary size-2 rounded-full" />}
+        {checked && <span className="pop bg-primary size-2 rounded-full" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{label}</span>
@@ -151,7 +162,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
 export function Alert({ children }: { children?: string | false }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-destructive rounded-xl border-[1.5px] border-current px-3 py-2 font-medium">
+    <p role="alert" className="rise text-destructive rounded-xl border-[1.5px] border-current px-3 py-2 font-medium">
       {children}
     </p>
   );

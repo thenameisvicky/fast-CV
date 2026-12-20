@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ButtonLink } from '@/components/atoms/Button';
+import { Loader } from '@/components/molecules/Loader';
 
 /**
  * Google and GitHub only send people back to web addresses. This page is that address for the phone
@@ -18,7 +19,7 @@ export default function MobileSignIn() {
   return (
     <main className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="space-y-4">
-        <p className="text-muted-foreground">Returning to the JumpJob app…</p>
+        <Loader action="launch" label="Returning to the JumpJob app" />
         {target && <ButtonLink href={target}>Open the app</ButtonLink>}
       </div>
     </main>

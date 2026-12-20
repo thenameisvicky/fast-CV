@@ -7,7 +7,7 @@ import './logo.css';
 
 type Point = [number, number];
 
-const svg = (tag: string, attributes: Record<string, string | number>, ...children: SVGElement[]) => {
+export const svg = (tag: string, attributes: Record<string, string | number>, ...children: SVGElement[]) => {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
   node.append(...children);
@@ -107,7 +107,7 @@ const STREAKS: [Point, Point][] = [
 
 const ROCKET = [
   'M0-46C17-32 23-8 15 26h-30C-23-8-17-32 0-46Z',
-  'M-17 2-31 34l18-9ZM17 2l14 32-18-9Z',
+  'M-14 2-31 34l18-9ZM14 2l17 32-18-9Z',
 ];
 
 const rocket = (layer: 'over' | 'under') =>
@@ -147,6 +147,7 @@ export type Motion = 'once' | 'loop' | 'still';
 
 export function drawLogo(size: number, motion: Motion = 'once'): SVGElement {
   const id = `jj-${++made}`;
+  const moving = motion !== 'still';
   // an orbit is drawn twice: its far half behind the case, its near half in front of it
   const currents = (half: 'back' | 'front') =>
     CURRENTS.flatMap((c, i) =>
@@ -175,9 +176,7 @@ export function drawLogo(size: number, motion: Motion = 'once'): SVGElement {
     { viewBox: '8 15 184 184', width: size, height: size, class: 'jj-logo', 'data-motion': motion, 'aria-hidden': 'true' },
     svg('clipPath', { id: `${id}-case` }, svg('rect', shell)),
     ...halves,
-    dots(),
-    ...currents('back'),
-    svg('g', { class: 'jj-streaks' }, ...STREAKS.map((p) => svg('path', { d: ribbon(p, [9, 0]) }))),
+    ...(moving ? [dots(), ...currents('back'), svg('g', { class: 'jj-streaks' }, ...STREAKS.map((p) => svg('path', { d: ribbon(p, [9, 0]) })))] : []),
     rocket('under'),
     svg(
       'g',
@@ -189,6 +188,6 @@ export function drawLogo(size: number, motion: Motion = 'once'): SVGElement {
       svg('g', { 'clip-path': `url(#${id}-case)` }, rocket('over')),
       svg('rect', { ...shell, class: 'jj-flash' }),
     ),
-    ...currents('front'),
+    ...(moving ? currents('front') : []),
   );
 }

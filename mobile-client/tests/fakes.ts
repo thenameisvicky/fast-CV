@@ -26,3 +26,28 @@ export const wire = (id: string, status: string) => ({
   job_url: null,
   contact: null,
 });
+
+/** The animation library, standing still: it needs the phone. Every entering and exiting style is a chain that ignores its settings. */
+export function reanimated() {
+  const { ScrollView, View } = require('react-native');
+  const { createRef } = require('react');
+  const chain: unknown = new Proxy(() => {}, { get: () => () => chain });
+  return {
+    __esModule: true,
+    default: { ScrollView, View, createAnimatedComponent: (component: unknown) => component },
+    Easing: { linear: 0, cubic: 0, out: () => 0 },
+    FadeIn: chain,
+    FadeInDown: chain,
+    FadeOut: chain,
+    LinearTransition: chain,
+    cancelAnimation: () => {},
+    interpolate: () => 0,
+    useAnimatedRef: () => createRef(),
+    useAnimatedScrollHandler: () => () => {},
+    useAnimatedStyle: () => ({}),
+    useReducedMotion: () => true,
+    useSharedValue: (value: number) => ({ value }),
+    withRepeat: (v: number) => v,
+    withTiming: (v: number) => v,
+  };
+}

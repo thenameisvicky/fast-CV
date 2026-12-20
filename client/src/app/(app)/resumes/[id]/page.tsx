@@ -11,6 +11,7 @@ import { Input } from '@/components/atoms/Input';
 import { ResumeEditor, tidy } from '@/components/common/ResumeEditor';
 import { Alert } from '@/components/molecules/Alert';
 import { Field } from '@/components/molecules/Field';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { PdfPreview } from '@/components/molecules/PdfPreview';
 
@@ -84,6 +85,7 @@ export default function ResumePage() {
     // The editor keeps its own copy, so it must start from a fresh one.
     gcTime: 0,
   });
+  const loaded = useLoaded(!!data);
   if (error) return <Alert>{describeError(error)}</Alert>;
-  return data ? <Editor resume={data} /> : null;
+  return loaded && data ? <Editor resume={data} /> : <Loader action="print" label="Opening this resume" />;
 }

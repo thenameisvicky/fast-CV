@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as Font from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,13 +11,18 @@ import { ApiError } from '@jumpjob/shared';
 import { auth, restoreSession } from '@/api/session';
 import { loadPrefs } from '@/store/prefs';
 import { useTheme } from '@/theme/theme';
+import { Launch, useLoaded } from '@/ui/Loader';
+import { LOGO_FONT } from '@/ui/LogoMotion';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const { scheme, colors } = useTheme();
   const { status } = auth.use();
+  const [drawn, setDrawn] = useState(false);
   const [ready, setReady] = useState(false);
+  // the logo plays to its end, however quick the phone is
+  const opened = useLoaded(drawn && ready, 1700);
   const [queries] = useState(
     () =>
       new QueryClient({
@@ -31,10 +37,12 @@ export default function RootLayout() {
   );
 
   useEffect(() => {
-    Promise.all([loadPrefs(), restoreSession()]).finally(() => {
-      setReady(true);
+    // the theme and the logo's shapes first, then the animation takes over from the splash screen
+    Promise.allSettled([loadPrefs(), Font.loadAsync(LOGO_FONT)]).then(() => {
+      setDrawn(true);
       void SplashScreen.hideAsync();
     });
+    restoreSession().finally(() => setReady(true));
   }, []);
   useEffect(() => {
     // nothing of one account is shown to the next
@@ -42,24 +50,27 @@ export default function RootLayout() {
   }, [status, queries]);
   useEffect(() => void SystemUI.setBackgroundColorAsync(colors.background), [colors.background]);
 
-  if (!ready) return null;
+  if (!drawn) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queries}>
           <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-            {/* without redirectTo the router picks the first file by name, which may not be a screen to land on */}
-            <Stack.Protected guard={status === 'in'} redirectTo="sign-in">
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="application/[id]" />
-              <Stack.Screen name="resume/[id]" />
-              <Stack.Screen name="model" />
-            </Stack.Protected>
-            <Stack.Protected guard={status !== 'in'} redirectTo="(tabs)">
-              <Stack.Screen name="sign-in" />
-            </Stack.Protected>
-          </Stack>
+          {ready && (
+            <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right', contentStyle: { backgroundColor: colors.background } }}>
+              {/* without redirectTo the router picks the first file by name, which may not be a screen to land on */}
+              <Stack.Protected guard={status === 'in'} redirectTo="sign-in">
+                <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                <Stack.Screen name="application/[id]" />
+                <Stack.Screen name="resume/[id]" />
+                <Stack.Screen name="model" />
+              </Stack.Protected>
+              <Stack.Protected guard={status !== 'in'} redirectTo="(tabs)">
+                <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+              </Stack.Protected>
+            </Stack>
+          )}
+          {!opened && <Launch />}
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

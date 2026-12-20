@@ -2,6 +2,7 @@
 
 :root {
   color-scheme: light;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme {
@@ -41,8 +42,8 @@ body {
   }
   .box-press {
     transition:
-      transform 90ms,
-      box-shadow 90ms;
+      transform 110ms var(--ease),
+      box-shadow 110ms var(--ease);
   }
   .box-press:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -71,29 +72,51 @@ select:not(:disabled) {
 
 @media (prefers-reduced-motion: no-preference) {
   .screen {
-    animation: screen-in 150ms ease-out;
+    animation: screen-in 260ms var(--ease);
   }
   .screen-back {
-    animation: screen-back 150ms ease-out;
+    animation: screen-back 260ms var(--ease);
   }
-  .skeleton {
-    animation: skeleton 900ms steps(2) infinite;
+  .rise {
+    animation: rise 260ms var(--ease) backwards;
+  }
+  .pop {
+    animation: pop 200ms var(--ease) backwards;
+  }
+  .fade {
+    animation: fade 220ms ease-out backwards;
+  }
+  /* a wait too short to notice shows nothing */
+  .late {
+    animation: fade 220ms 180ms ease-out backwards;
   }
 }
 @keyframes screen-in {
   from {
-    transform: translateX(14px);
+    transform: translateX(22px);
     opacity: 0;
   }
 }
 @keyframes screen-back {
   from {
-    transform: translateX(-14px);
+    transform: translateX(-22px);
     opacity: 0;
   }
 }
-@keyframes skeleton {
-  50% {
-    opacity: 0.5;
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }

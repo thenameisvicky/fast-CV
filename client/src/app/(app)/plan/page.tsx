@@ -20,6 +20,7 @@ import { Button } from '@/components/atoms/Button';
 import { Card } from '@/components/atoms/Card';
 import { Alert } from '@/components/molecules/Alert';
 import { EmptyState } from '@/components/molecules/EmptyState';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { StatCard } from '@/components/molecules/StatCard';
 import { Tabs } from '@/components/molecules/Tabs';
@@ -28,8 +29,9 @@ import { fullDate } from '@/utils/format';
 export default function Plan() {
   const { data: billing, error } = useBilling();
   const [period, setPeriod] = useState<BillingPeriod>('yearly');
+  const loaded = useLoaded(!!billing);
   if (error) return <Alert>{describeError(error)}</Alert>;
-  if (!billing) return null;
+  if (!loaded || !billing) return <Loader action="coins" label="Counting your credits" />;
 
   // A lapsed Go or Pro subscription has the Free limits.
   const current = planOf(billing.is_paid ? billing.plan : 'free');

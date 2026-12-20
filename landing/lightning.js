@@ -1,5 +1,5 @@
 // The animated logo and the gold lightning, loaded before index.js.
-// The logo is the extension's (extension/src/ui/logo.ts), kept in step by hand: this site has no build.
+// The logo is the extension's (client/src/components/common/shared/web/logo.ts), kept in step by hand: this site has no build.
 const Lightning = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -74,7 +74,7 @@ const Lightning = (() => {
     [[40, 150], [-30, 220]],
     [[74, 178], [4, 248]],
   ];
-  const ROCKET = ['M0-46C17-32 23-8 15 26h-30C-23-8-17-32 0-46Z', 'M-17 2-31 34l18-9ZM17 2l14 32-18-9Z'];
+  const ROCKET = ['M0-46C17-32 23-8 15 26h-30C-23-8-17-32 0-46Z', 'M-14 2-31 34l18-9ZM14 2l17 32-18-9Z'];
 
   const rocket = (layer) =>
     svg(

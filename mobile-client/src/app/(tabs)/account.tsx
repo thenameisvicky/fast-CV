@@ -1,18 +1,24 @@
 import { useState } from 'react';
-import { Switch } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { planOf } from '@jumpjob/shared';
 import { api } from '@/api';
 import { useBilling, useMe, useMode } from '@/api/queries';
+import { haptic } from '@/haptics';
 import { clearKeys } from '@/store/keys';
 import { setPrefs, usePrefs } from '@/store/prefs';
 import { useTheme } from '@/theme/theme';
+import { space } from '@/theme/tokens';
+import { Box } from '@/ui/Box';
 import { Button } from '@/ui/Button';
 import { confirmDestructive } from '@/ui/confirm';
 import { date } from '@/ui/format';
 import { Row, Section } from '@/ui/List';
+import { useLoaded } from '@/ui/Loader';
 import { Screen } from '@/ui/Screen';
 import { Segmented } from '@/ui/Segmented';
-import { ErrorState, Skeleton } from '@/ui/States';
+import { ErrorState } from '@/ui/States';
+import { T } from '@/ui/Text';
 
 export default function Account() {
   const router = useRouter();
@@ -22,6 +28,9 @@ export default function Account() {
   const { mode } = useMode();
   const { colors } = useTheme();
   const [leaving, setLeaving] = useState(false);
+
+  const failed = billing.error || me.error;
+  const loaded = useLoaded(!!billing.data && !!me.data);
 
   const signOut = () =>
     confirmDestructive('Sign out?', 'Your own API keys are removed from this phone.', 'Sign out', async () => {
@@ -33,22 +42,32 @@ export default function Account() {
   return (
     <Screen
       title="Account"
+      subtitle={me.data?.email}
       inTabs
+      loading={!failed && !loaded && { action: 'coins', label: 'Counting your credits' }}
       refreshing={billing.isRefetching}
       onRefresh={() => void Promise.all([me.refetch(), billing.refetch()])}
     >
-      {billing.error || me.error ? (
-        <ErrorState error={billing.error || me.error} retry={() => void Promise.all([me.refetch(), billing.refetch()])} />
-      ) : !billing.data || !me.data ? (
-        <Skeleton />
-      ) : (
+      {failed ? (
+        <ErrorState error={failed} retry={() => void Promise.all([me.refetch(), billing.refetch()])} />
+      ) : !billing.data || !me.data ? null : (
         <>
-          <Section title="Plan">
-            <Row title="Credits left" value={String(billing.data.credits_left)} />
-            <Row title="Plan" value={billing.data.is_paid ? 'Managed' : 'Free'} />
-            <Row title="Resets" value={billing.data.resets_on ? date(billing.data.resets_on) : '—'} />
-            <Row title="Top up" value="Not open yet" />
-          </Section>
+          <Box color={colors.primary}>
+            <View style={styles.credits}>
+              <T tone="onPrimary" maxFontSizeMultiplier={1.3} style={styles.number}>
+                {billing.data.credits_left}
+              </T>
+              <View style={styles.fill}>
+                <T variant="headline" tone="onPrimary">
+                  credits left
+                </T>
+                <T variant="callout" tone="onPrimary">
+                  {planOf(billing.data.is_paid ? billing.data.plan : 'free').name} plan
+                  {billing.data.resets_on ? `, resets ${date(billing.data.resets_on)}` : ''}
+                </T>
+              </View>
+            </View>
+          </Box>
           {billing.data.usage.length > 0 && (
             <Section title="Recent managed use">
               {billing.data.usage.slice(0, 5).map((u) => (
@@ -69,29 +88,38 @@ export default function Account() {
           right={
             <Switch
               accessibilityLabel="Haptics"
-              value={prefs.haptics}
-              onValueChange={(haptics) => setPrefs({ haptics })}
+              value={prefs.vibrate}
+              onValueChange={(vibrate) => {
+                setPrefs({ vibrate });
+                // felt once on switching on; silent on switching off
+                haptic('uploaded');
+              }}
               trackColor={{ true: colors.primary, false: colors.muted }}
               thumbColor={colors.surface}
             />
           }
         />
       </Section>
+      <T variant="label" tone="secondary" accessibilityRole="header" style={styles.theme}>
+        Theme
+      </T>
       <Segmented
         value={prefs.theme}
         onChange={(theme) => setPrefs({ theme })}
         options={[
-          { value: 'system', label: 'System theme' },
+          { value: 'system', label: 'System' },
           { value: 'light', label: 'Light' },
           { value: 'dark', label: 'Dark' },
         ]}
       />
-      {me.data && (
-        <Section title="Signed in as">
-          <Row title={me.data.full_name || me.data.email} subtitle={me.data.full_name ? me.data.email : undefined} />
-        </Section>
-      )}
       <Button variant="danger" label="Sign out" busy={leaving} onPress={signOut} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  credits: { flexDirection: 'row', alignItems: 'center', gap: space.l, padding: space.l },
+  number: { fontSize: 48, lineHeight: 56, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  theme: { marginBottom: -space.s },
+});

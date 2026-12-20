@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { ResumeContent } from '@jumpjob/shared';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { LINE, radius, space } from '@/theme/tokens';
 import { T } from './Text';
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -105,7 +105,7 @@ export function resumeToText(c: ResumeContent): string {
 }
 
 const styles = StyleSheet.create({
-  page: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.m, padding: space.l, gap: space.l },
+  page: { borderWidth: LINE, borderRadius: radius.m, padding: space.l, gap: space.l },
   part: { gap: space.s },
   heading: { textTransform: 'uppercase', borderBottomWidth: 1, paddingBottom: space.xs },
 });

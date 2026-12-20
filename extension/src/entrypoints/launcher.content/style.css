@@ -55,4 +55,38 @@
     0 4px 0 #1b1b1d,
     0 18px 40px rgb(0 0 0 / 22%);
   color-scheme: light;
+  transform-origin: left bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      transform 0.11s,
+      box-shadow 0.11s;
+  }
+  .button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #1b1b1d;
+  }
+  .button:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #1b1b1d;
+  }
+  /* opens out of the button and closes back into it; its height follows each screen */
+  .panel {
+    transition:
+      height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.16s,
+      display 0.22s allow-discrete;
+  }
+  .panel[hidden] {
+    opacity: 0;
+    transform: scale(0.92) translateX(-12px);
+  }
+  @starting-style {
+    .panel:not([hidden]) {
+      opacity: 0;
+      transform: scale(0.92) translateX(-12px);
+    }
+  }
 }

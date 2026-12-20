@@ -27,6 +27,9 @@
       ],
       "@jumpjob/shared": [
         "./src/components/common/shared/index.ts"
+      ],
+      "@jumpjob/logo": [
+        "./src/components/common/shared/web/index.ts"
       ]
     },
     "allowJs": true

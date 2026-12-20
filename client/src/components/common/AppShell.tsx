@@ -8,6 +8,7 @@ import { useMe } from '@/api/queries';
 import { Badge } from '@/components/atoms/Badge';
 import { Button } from '@/components/atoms/Button';
 import { Logo } from '@/components/atoms/Logo';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { currentTheme, setTheme } from '@/context/theme';
 import { navGroups } from '@/modules/registry';
 import { cx } from '@/utils/format';
@@ -20,7 +21,7 @@ function Sidebar({ open, mobile, close }: { open: boolean; mobile: boolean; clos
     <aside
       className={cx(
         'bg-sidebar flex-col gap-4 p-3',
-        mobile ? 'fixed inset-y-0 left-0 z-40 flex w-64 border-r' : 'hidden md:flex',
+        mobile ? 'slide-in fixed inset-y-0 left-0 z-40 flex w-64 border-r' : 'hidden overflow-hidden transition-[width] duration-200 ease-(--ease) md:flex',
         !mobile && (open ? 'w-60' : 'w-16'),
       )}
     >
@@ -43,7 +44,7 @@ function Sidebar({ open, mobile, close }: { open: boolean; mobile: boolean; clos
                   onClick={close}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'flex h-9 items-center gap-2 rounded-md px-3',
+                    'flex h-9 items-center gap-2 rounded-md px-3 transition-colors duration-200',
                     active ? 'bg-primary text-primary-foreground font-medium' : 'hover:bg-border/60',
                   )}
                 >
@@ -92,7 +93,7 @@ function Shell({ children }: { children: ReactNode }) {
       </a>
       <Sidebar open={open} mobile={mobile} close={() => setMobile(false)} />
       {mobile && (
-        <button aria-label="Close menu" className="fixed inset-0 z-30 bg-black/50" onClick={() => setMobile(false)} />
+        <button aria-label="Close menu" className="fade fixed inset-0 z-30 bg-black/50" onClick={() => setMobile(false)} />
       )}
       {/* the inset content area */}
       <div className="bg-background flex min-w-0 flex-1 flex-col overflow-hidden md:my-2 md:mr-2 md:rounded-xl md:border md:shadow-xs">
@@ -119,7 +120,7 @@ function Shell({ children }: { children: ReactNode }) {
           </Button>
         </header>
         <main id="main" className="@container flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div className="flex w-full flex-1 flex-col gap-4 p-4 md:p-6">{children}</div>
+          <div className="page flex w-full flex-1 flex-col gap-4 p-4 md:p-6">{children}</div>
         </main>
       </div>
     </div>
@@ -137,5 +138,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }, [router]);
 
-  return ready ? <Shell>{children}</Shell> : null;
+  // the logo plays to the end once, when the app opens
+  return useLoaded(ready, 1500) ? <Shell>{children}</Shell> : <Loader full action="launch" label="JumpJob" size={132} />;
 }

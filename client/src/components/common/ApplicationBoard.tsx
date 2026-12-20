@@ -27,8 +27,8 @@ function Card({ wire, lifted }: { wire: WireItem; lifted?: boolean }) {
       ref={lifted ? undefined : setNodeRef}
       {...(lifted ? {} : listeners)}
       className={cx(
-        'bg-card space-y-2 rounded-lg border p-3 shadow-xs',
-        lifted ? 'shadow-lg' : 'cursor-grab',
+        'space-y-2 p-3',
+        lifted ? 'box rotate-2 cursor-grabbing' : 'pop bg-card cursor-grab rounded-xl border-[1.5px] transition-colors hover:border-foreground',
         isDragging && !lifted && 'opacity-40',
       )}
     >
@@ -62,8 +62,8 @@ function Column({ status, wires }: { status: Status; wires: WireItem[] }) {
       ref={setNodeRef}
       aria-label={STATUS_LABELS[status]}
       className={cx(
-        'bg-sidebar flex w-64 shrink-0 flex-col gap-2 rounded-xl border p-2 @5xl:w-auto @5xl:min-w-0 @5xl:flex-1',
-        isOver && 'border-primary',
+        'bg-sidebar flex w-64 shrink-0 flex-col gap-2 rounded-xl border-[1.5px] p-2 transition-colors @5xl:w-auto @5xl:min-w-0 @5xl:flex-1',
+        isOver && 'border-foreground bg-muted',
       )}
     >
       <h2 className="flex items-center justify-between px-1 py-1 font-semibold">

@@ -53,7 +53,8 @@ function Working({ craft }: { craft: Saved }) {
   const steps = craft.mode === 'managed' ? [stage] : ['Read the job', at === 1 ? stage : 'Write each part', 'Check it against your resume'];
   return (
     <div className="space-y-4 p-3">
-      <Stage motion="loop" className="h-52" size={104}>
+      {/* the job goes in, the parts are written, the page comes out */}
+      <Stage action={craft.mode === 'managed' || at === 1 ? 'craft' : at === 0 ? 'pack' : 'print'} className="h-52" size={104}>
         <span className="absolute right-3 bottom-2 text-xs tabular-nums opacity-70">
           {Math.max(0, Math.round((now - craft.startedAt) / 1000))}s
         </span>
@@ -64,9 +65,9 @@ function Working({ craft }: { craft: Saved }) {
           const done = craft.mode !== 'managed' && i < at;
           const active = craft.mode === 'managed' || i === at;
           return (
-            <li key={i} className={cx('flex items-center gap-3 px-3 py-2.5', active ? 'font-semibold' : 'text-muted-foreground')}>
-              <span className={cx('grid size-5 shrink-0 place-items-center rounded-md border-[1.5px]', done ? 'bg-primary text-primary-foreground border-primary' : active ? 'border-foreground bg-gold' : 'border-foreground/25')}>
-                {done && <Check className="size-3.5" strokeWidth={3} aria-hidden />}
+            <li key={i} className={cx('flex items-center gap-3 px-3 py-2.5 transition-colors duration-300', active ? 'font-semibold' : 'text-muted-foreground')}>
+              <span className={cx('grid size-5 shrink-0 place-items-center rounded-md border-[1.5px] transition-colors duration-300', done ? 'bg-primary text-primary-foreground border-primary' : active ? 'border-foreground bg-gold' : 'border-foreground/25')}>
+                {done && <Check className="pop size-3.5" strokeWidth={3} aria-hidden />}
               </span>
               <span className="truncate">{step}</span>
             </li>
@@ -123,7 +124,13 @@ export function Craft({ account, top }: { account: Account; top: ReactNode }) {
     before.current = craft?.status;
   }, [craft?.status, craft?.startedAt]);
 
-  if (running) return <Working craft={craft} />;
+  if (running) {
+    return (
+      <div key="working" className="screen">
+        <Working craft={craft} />
+      </div>
+    );
+  }
 
   const resume = resumes.find((r) => r.id === prefs.resumeId);
   const model = models.find((m) => m.id === prefs.managedModelId) ?? models[0];
@@ -144,8 +151,8 @@ export function Craft({ account, top }: { account: Account; top: ReactNode }) {
     return (
       <div key="job" className={cx('space-y-3 p-4', move)}>
         <Bar title="The job" back={home}>
-          <Button variant="ghost" disabled={read.isPending} onClick={() => read.mutate()}>
-            <RotateCw className="size-4" aria-hidden /> Read page
+          <Button variant="outline" className="h-8! text-xs" disabled={read.isPending} onClick={() => read.mutate()}>
+            <RotateCw className={cx('size-3.5', read.isPending && 'animate-spin')} aria-hidden /> Read page
           </Button>
         </Bar>
         <textarea
@@ -173,7 +180,7 @@ export function Craft({ account, top }: { account: Account; top: ReactNode }) {
             <Choice key={r.id} label={r.name} checked={r.id === prefs.resumeId} onClick={() => choose.mutate({ resumeId: r.id }, { onSuccess: home })} />
           ))}
         </div>
-        <Button variant="ghost" className="w-full" onClick={() => openDashboard('/resumes')}>
+        <Button variant="outline" className="w-full" onClick={() => openDashboard('/resumes')}>
           Add or edit resumes
         </Button>
       </div>
@@ -220,7 +227,7 @@ export function Craft({ account, top }: { account: Account; top: ReactNode }) {
           </Button>
         )}
         {mode !== 'managed' && (
-          <Button variant={needsKey ? 'default' : 'ghost'} className="w-full" onClick={() => browser.runtime.openOptionsPage()}>
+          <Button variant={needsKey ? 'default' : 'outline'} className="w-full" onClick={() => browser.runtime.openOptionsPage()}>
             {needsKey ? `Add your ${VENDORS[prefs.vendor]} key` : mode === 'byo' ? 'Change keys' : 'Local model settings'}
           </Button>
         )}
@@ -253,7 +260,7 @@ export function Craft({ account, top }: { account: Account; top: ReactNode }) {
         Craft resume
       </Button>
       {craft?.status === 'done' && craft.run && (
-        <button type="button" className="hover:bg-muted flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left" onClick={() => go('result')}>
+        <button type="button" className="hover:bg-muted flex w-full items-center gap-2 rounded-lg transition-colors px-2 py-1.5 text-left" onClick={() => go('result')}>
           <Check className="text-primary size-4 shrink-0" strokeWidth={3} aria-hidden />
           <span className="min-w-0 flex-1 truncate">
             Last one: {[craft.run.jd?.title, craft.run.jd?.company].filter(Boolean).join(', ') || 'your crafted resume'}

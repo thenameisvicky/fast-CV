@@ -8,7 +8,10 @@ test('sign up on the web, craft from a job page, track it on the board', async (
   const web = await context.newPage();
   web.on('pageerror', (e) => errors.push(e.message));
   const shot = async (page: typeof web, name: string) => {
-    if (shots) await page.screenshot({ path: `${shots}/${name}.png` });
+    if (!shots) return;
+    // after the page has finished moving; loaders never do
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished)));
+    await page.screenshot({ path: `${shots}/${name}.png` });
   };
 
   // installing opens the set-up page, waiting at the sign-in step

@@ -5,6 +5,7 @@ import { describeError } from '@jumpjob/shared';
 import { finishSocial } from '@/api/social';
 import { ButtonLink } from '@/components/atoms/Button';
 import { Alert } from '@/components/molecules/Alert';
+import { Loader } from '@/components/molecules/Loader';
 
 export default function Callback() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function Callback() {
           <ButtonLink href="/signin">Back to log in</ButtonLink>
         </div>
       ) : (
-        <p className="text-muted-foreground">Signing you in…</p>
+        <Loader action="key" label="Signing you in" />
       )}
     </main>
   );

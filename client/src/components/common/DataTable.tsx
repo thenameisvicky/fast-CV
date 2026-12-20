@@ -70,7 +70,7 @@ export function DataTable<T extends { id: string }>({
               <tr
                 key={item.id}
                 onClick={() => onOpen(item)}
-                className="hover:bg-muted cursor-pointer border-b last:border-b-0"
+                className="hover:bg-muted cursor-pointer border-b transition-colors last:border-b-0"
               >
                 {columns.map((c, i) => (
                   <td key={c.header} className={cx('h-12 px-3', i === 0 && 'font-medium')}>

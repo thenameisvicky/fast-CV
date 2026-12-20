@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/atoms/Button';
 import { Card } from '@/components/atoms/Card';
 import { ApplicationTable } from '@/components/common/ApplicationTable';
 import { Alert } from '@/components/molecules/Alert';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { StatCard } from '@/components/molecules/StatCard';
 import { cx, fullDate } from '@/utils/format';
@@ -17,9 +18,12 @@ export default function Overview() {
   const resumes = useResumes();
   const settings = useSettings();
 
+  const loaded = useLoaded(!!me.data && !!wires.data && !!resumes.data && !!settings.data);
   const error = me.error || wires.error || resumes.error || settings.error;
   if (error) return <Alert>{describeError(error)}</Alert>;
-  if (!me.data || !wires.data || !resumes.data || !settings.data) return null;
+  if (!loaded || !me.data || !wires.data || !resumes.data || !settings.data) {
+    return <Loader action="bars" label="Adding up your applications" />;
+  }
 
   const list = wires.data;
   const own = resumes.data.filter((r) => !r.is_template);
@@ -71,7 +75,7 @@ export default function Overview() {
                 <span className="text-muted-foreground">{STATUS_LABELS[s]}</span>
                 <span className="bg-muted h-2 rounded-full">
                   <span
-                    className="bg-primary block h-full rounded-full"
+                    className="grow-x bg-primary block h-full rounded-full"
                     style={{ width: `${(count(s) / most) * 100}%` }}
                   />
                 </span>

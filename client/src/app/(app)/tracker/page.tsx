@@ -8,6 +8,7 @@ import { Input } from '@/components/atoms/Input';
 import { ApplicationBoard } from '@/components/common/ApplicationBoard';
 import { ApplicationTable } from '@/components/common/ApplicationTable';
 import { Alert } from '@/components/molecules/Alert';
+import { Loader, useLoaded } from '@/components/molecules/Loader';
 import { PageHeader } from '@/components/molecules/PageHeader';
 import { Tabs } from '@/components/molecules/Tabs';
 
@@ -15,9 +16,10 @@ export default function Tracker() {
   const { data, error } = useWires();
   const [view, setView] = useState<'board' | 'table'>('board');
   const [query, setQuery] = useState('');
+  const loaded = useLoaded(!!data);
 
   if (error) return <Alert>{describeError(error)}</Alert>;
-  if (!data) return null;
+  if (!loaded || !data) return <Loader action="stages" label="Lining up your applications" />;
   const shown = data.filter((w) =>
     `${w.title} ${w.company}`.toLowerCase().includes(query.trim().toLowerCase()),
   );

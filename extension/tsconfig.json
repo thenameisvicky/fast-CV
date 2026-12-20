@@ -6,6 +6,7 @@
     "noUncheckedIndexedAccess": false,
     "paths": {
       "@jumpjob/shared": ["../client/src/components/common/shared/index.ts"],
+      "@jumpjob/logo": ["../client/src/components/common/shared/web/index.ts"],
       "zod": ["./node_modules/zod"],
       "@/*": ["./src/*"]
     }

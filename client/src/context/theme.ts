@@ -5,7 +5,10 @@ export const currentTheme = (): Theme =>
   document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
 export function setTheme(theme: Theme) {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const change = () => document.documentElement.classList.toggle('dark', theme === 'dark');
+  // a cross-fade where the browser can do one
+  if (document.startViewTransition) document.startViewTransition(() => void change());
+  else change();
   localStorage.setItem(KEY, theme);
 }
 
