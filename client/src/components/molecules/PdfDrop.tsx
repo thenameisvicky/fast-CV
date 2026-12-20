@@ -3,10 +3,25 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { describeError, type Resume } from '@jumpjob/shared';
-import { importPdf } from '@/api/resume';
+import { api } from '@/api';
 import { cx } from '@/utils/format';
 import { Alert } from './Alert';
 import { Loader } from './Loader';
+
+const readBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]!);
+    reader.onerror = () => reject(new Error('Could not read the file.'));
+    reader.readAsDataURL(file);
+  });
+
+async function importPdf(file: File): Promise<Resume> {
+  if (file.type !== 'application/pdf') throw new Error('Choose a PDF file.');
+  if (file.size > 7 * 1024 * 1024) throw new Error('The PDF must be under 7 MB.');
+  const content = await api.importResume(await readBase64(file));
+  return api.createResume(content.name || 'Resume', content);
+}
 
 export function PdfDrop({ onImported }: { onImported: (resume: Resume) => void }) {
   const input = useRef<HTMLInputElement>(null);

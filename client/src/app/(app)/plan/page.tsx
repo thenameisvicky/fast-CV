@@ -144,7 +144,7 @@ export default function Plan() {
               <li key={u.id} className="flex justify-between gap-3 p-3">
                 <span className="font-medium">{u.model}</span>
                 <span className="text-muted-foreground">
-                  {fullDate(u.created_at)} · {u.credits_spent} credits
+                  {fullDate(u.created_at)} · {u.credits_spent} credit{u.credits_spent === 1 ? '' : 's'}
                 </span>
               </li>
             ))}

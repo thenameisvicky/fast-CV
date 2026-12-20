@@ -64,6 +64,7 @@ export default function RootLayout() {
                 <Stack.Screen name="application/[id]" />
                 <Stack.Screen name="resume/[id]" />
                 <Stack.Screen name="model" />
+                <Stack.Screen name="plans" />
               </Stack.Protected>
               <Stack.Protected guard={status !== 'in'} redirectTo="(tabs)">
                 <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />

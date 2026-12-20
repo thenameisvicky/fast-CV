@@ -1,6 +1,6 @@
 # JumpJob for Android
 
-The phone app: track applications, craft a resume for a job, keep your resumes. It opens on the tracker, one stage per page: swipe sideways for the next stage. It uses the same backend as the dashboard and the extension, and the same [API client](../client/src/components/common/shared/README.md).
+The phone app: track applications, craft a resume for a job, keep your resumes. It opens on the tracker, one stage per page: swipe sideways for the next stage. It uses the same backend as the dashboard and the extension, and the same [API client](../client/README.md#shared-code).
 
 Expo SDK 58, TypeScript, npm. Android only.
 

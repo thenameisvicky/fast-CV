@@ -12,6 +12,10 @@ export function billingRoutes(router: Router, service: BillingService, logger: L
 
   router.handleProtected(
     'GET /api/v1/billing',
-    responseHandler(isAuthenticated, controller.summary, validator.summary),
+    responseHandler(isAuthenticated, controller.summary, validator.none),
+  );
+  router.handleProtected(
+    'GET /api/v1/billing/plans',
+    responseHandler(isAuthenticated, controller.plansPage, validator.none),
   );
 }

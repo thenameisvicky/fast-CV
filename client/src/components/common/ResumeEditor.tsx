@@ -2,12 +2,12 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ResumeContent } from '@jumpjob/shared';
-import { newId } from '@/api/resume';
 import { Button } from '@/components/atoms/Button';
 import { Card } from '@/components/atoms/Card';
 import { Input, Textarea } from '@/components/atoms/Input';
 import { Field } from '@/components/molecules/Field';
 
+const newId = (prefix: string) => `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
 const replace = <T,>(list: T[], i: number, next: T) => list.map((x, n) => (n === i ? next : x));
 const remove = <T,>(list: T[], i: number) => list.filter((_, n) => n !== i);
 

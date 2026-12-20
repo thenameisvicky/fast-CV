@@ -1,7 +1,7 @@
 import { Inbox, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export interface Empty {
+interface Empty {
   icon?: LucideIcon;
   title: string;
   message: string;

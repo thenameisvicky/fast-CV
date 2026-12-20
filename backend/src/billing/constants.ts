@@ -67,6 +67,42 @@ export const PLAN_LIMITS: Record<PlanKey, PlanLimits> = {
   },
 };
 
+export const PLANS: {
+  key: PlanKey;
+  name: string;
+  prices: Record<BillingPeriod, number> | null;
+  support: string;
+}[] = [
+  { key: 'free', name: 'Free', prices: null, support: 'Community support' },
+  {
+    key: 'go',
+    name: 'Go',
+    prices: { monthly: 99, quarterly: 267, yearly: 949 },
+    support: 'Email support',
+  },
+  {
+    key: 'pro',
+    name: 'Pro',
+    prices: { monthly: 599, quarterly: 1699, yearly: 5999 },
+    support: 'Priority email support',
+  },
+];
+
+export const PERIODS: { id: BillingPeriod; billed: string }[] = [
+  { id: 'monthly', billed: 'billed monthly' },
+  { id: 'quarterly', billed: 'billed every 3 months' },
+  { id: 'yearly', billed: 'billed yearly' },
+];
+
+export const REFUND = { days: 7, underCredits: 10 };
+export const PLANS_PAGE_HEADERS = {
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy':
+    "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
+
 export const TRIAL_CREDITS = 10;
 export const TOP_UP = { priceInr: 49, credits: 50 };
 export const TRIAL_BUDGET_LOCK = 727002;

@@ -5,7 +5,7 @@ Open a job posting, click the extension, and your resume comes back re-angled to
 | Folder | What it is |
 |---|---|
 | `backend/` | API, database migrations and the resume engine (`backend/src/builderEngine/`) |
-| [client/](client/README.md) | web dashboard with the job tracker, and the [API client](client/src/components/common/shared/README.md) the extension also uses |
+| [client/](client/README.md) | web dashboard with the job tracker, and the [API client](client/README.md#shared-code) the extension also uses |
 | [extension/](extension/README.md) | browser extension for Chrome, Brave and Firefox |
 | [mobile-client/](mobile-client/README.md) | Android app |
 | `landing/` | marketing site, published by `.github/workflows/production.yml` |

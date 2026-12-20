@@ -144,6 +144,7 @@ export function createApi(options: ClientOptions) {
 
     me: () => call(s.me, 'GET', '/me'),
     billing: () => call(s.billing, 'GET', '/billing'),
+    plansPage: async () => (await raw('GET', '/billing/plans')).text(),
     settings: () => call(s.settings, 'GET', '/settings'),
     saveSettings: (body: Partial<s.Settings>) => call(ok, 'PUT', '/settings', body),
 

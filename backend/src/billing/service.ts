@@ -1,4 +1,5 @@
 import { PaymentRequiredError, UnavailableError } from '../infrastructure/http/types';
+import { renderView } from '../library/view.lib';
 import {
   PERIOD_MONTHS,
   PLAN_LIMITS,
@@ -7,6 +8,7 @@ import {
   type BillingPeriod,
   type PlanLimits,
 } from './constants';
+import { plansView } from './helper';
 import type { BillingRepository } from './repository';
 import type {
   CreditsSummary,
@@ -155,5 +157,9 @@ export class BillingService {
 
   recentUsage(userId: string) {
     return this.repository.recentUsage(userId);
+  }
+
+  plansPage(user: Subscription): string {
+    return renderView('plans', plansView(this.isPaid(user) ? user.plan : 'free'));
   }
 }

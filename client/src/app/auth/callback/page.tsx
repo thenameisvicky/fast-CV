@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { describeError } from '@jumpjob/shared';
-import { finishSocial } from '@/api/social';
+import { finishSocial } from '@/api';
 import { ButtonLink } from '@/components/atoms/Button';
 import { Alert } from '@/components/molecules/Alert';
 import { Loader } from '@/components/molecules/Loader';

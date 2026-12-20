@@ -31,7 +31,7 @@ export function ErrorState({ error, retry }: { error: unknown; retry: () => void
 }
 
 /** Something to know about, with the next step when there is one. */
-export function Notice({ text, tone, children }: { text: string; tone?: 'destructive'; children?: ReactNode }) {
+export function Notice({ text, tone, children }: { text: ReactNode; tone?: 'destructive'; children?: ReactNode }) {
   const { colors } = useTheme();
   if (!text) return null;
   return (

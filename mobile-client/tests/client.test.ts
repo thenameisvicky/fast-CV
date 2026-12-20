@@ -74,3 +74,15 @@ test('own-key crafting never sends the key to our backend', async () => {
   expect(toBackend).toHaveLength(3);
   expect(toBackend.join()).not.toContain('SECRET-KEY');
 });
+
+test('the plans page is asked for with the sign-in in the header', async () => {
+  signIn();
+  server.use(
+    http.get(`${BASE}/billing/plans`, ({ request }) =>
+      request.headers.get('authorization') === 'Bearer old' && !new URL(request.url).search
+        ? HttpResponse.html('<h1>Plans</h1>')
+        : HttpResponse.json({ error: { code: 'unauthorized', message: 'no' } }, { status: 401 }),
+    ),
+  );
+  expect(await api.plansPage()).toBe('<h1>Plans</h1>');
+});

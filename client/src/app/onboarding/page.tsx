@@ -2,10 +2,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { describeError, type Resume } from '@jumpjob/shared';
 import { api } from '@/api';
-import { useMe, useModels, useResumes, useSettings } from '@/api/queries';
+import { useMe, useModels, useResumes, useSettings, useSignedIn } from '@/api/queries';
 import { Button, ButtonLink } from '@/components/atoms/Button';
 import { Logo } from '@/components/atoms/Logo';
 import { Alert } from '@/components/molecules/Alert';
@@ -178,14 +178,5 @@ function Wizard() {
 }
 
 export default function Onboarding() {
-  const router = useRouter();
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    api.restore().then(
-      (signedIn) => (signedIn ? setReady(true) : router.replace('/signin')),
-      () => router.replace('/signin'),
-    );
-  }, [router]);
-
-  return ready ? <Wizard /> : <Loader full action="launch" label="Packing your case" />;
+  return useSignedIn() ? <Wizard /> : <Loader full action="launch" label="Packing your case" />;
 }

@@ -10,7 +10,7 @@ const VARIANTS = {
 };
 const SIZES = { sm: 'h-8 px-3', md: 'h-9 px-4', icon: 'size-9' };
 
-export interface Look {
+interface Look {
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
 }

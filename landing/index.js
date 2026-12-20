@@ -82,6 +82,7 @@ const PLANS = [
       `Track ${l.tracker} jobs`,
       `Watch ${l.watchPages} pages, checked every ${l.watchEvery}`,
       'Alerts in the extension and by email',
+      'Phone app notifications',
       'Community support',
     ],
   },
@@ -99,6 +100,7 @@ const PLANS = [
       'Cover letters and gap fixer',
       `Watch ${l.watchPages} pages, checked every ${l.watchEvery}`,
       'Alerts in the extension and by email',
+      'Phone app notifications',
       `Top up ${TOP_UP.credits} credits for ${rupees(TOP_UP.price)}`,
       'Email support',
     ],
@@ -190,6 +192,36 @@ if (periodsEl && plansEl) {
   renderPlans(DEFAULT_PERIOD);
 }
 
+/* ---------- Waitlist: an email link does nothing without an email app, so offer webmail too ---------- */
+
+const join = $('[data-join]');
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="mailto:"][href*="waitlist"]');
+  if (!link || link.closest('[data-join]')) return;
+  e.preventDefault();
+  const { pathname: to, search } = new URL(link.href);
+  // URLSearchParams would write spaces as "+", which some mail pages show as they are
+  const [subject, body] = ['subject', 'body'].map((k) => encodeURIComponent(new URLSearchParams(search).get(k) ?? ''));
+  $('[data-join-gmail]').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`;
+  $('[data-join-outlook]').href = `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${subject}&body=${body}`;
+  $('[data-join-app]').href = link.href;
+  $('[data-join-copy]').textContent = 'Copy';
+  join.showModal();
+});
+join?.addEventListener('click', (e) => {
+  if (e.target === join || e.target.closest('[data-join-close]')) join.close();
+});
+$('[data-join-copy]')?.addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText('b@jumpjob.in');
+    button.textContent = 'Copied';
+  } catch {
+    getSelection().selectAllChildren($('.join-copy b'));
+    button.textContent = 'Press Ctrl+C';
+  }
+});
+
 // numbers named in the FAQ
 const BIND = {
   trialCredits: TRIAL_CREDITS,
@@ -259,7 +291,7 @@ $$('.reveal').forEach((el) => revealer.observe(el));
 function fit(wrap) {
   const stage = $('.stage', wrap);
   const width = wrap.clientWidth;
-  const narrow = wrap.dataset.nw && width < 640;
+  const narrow = wrap.dataset.nw && width < (wrap.dataset.below ?? 640);
   const w = Number(narrow ? wrap.dataset.nw : wrap.dataset.w);
   const h = Number(narrow ? wrap.dataset.nh : wrap.dataset.h);
   const s = width / w;

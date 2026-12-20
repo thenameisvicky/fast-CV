@@ -6,14 +6,16 @@ import { api } from '@/api';
 import { haptic } from '@/haptics';
 import { receiveShare, useDraft } from '@/store/draft';
 import { getPrefs, setPrefs } from '@/store/prefs';
+import Craft from '../src/app/(tabs)/craft';
 import Tracker from '../src/app/(tabs)/index';
 import SignIn from '../src/app/sign-in';
 import { ApiError } from '@jumpjob/shared';
-import { wire } from './fakes';
+import { resume, wire } from './fakes';
 
 jest.mock('expo-secure-store', () => require('./fakes').secureStore);
 jest.mock('expo-haptics', () => ({ ...jest.requireActual('expo-haptics'), performAndroidHapticsAsync: jest.fn(async () => {}) }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => false }) }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => false }) }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => ({ __esModule: true, default: ({ children }: any) => children }));
@@ -88,4 +90,14 @@ test('the password can be looked at, and the same form creates an account', asyn
   await fireEvent.changeText(password(), 'password-123');
   await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
   await waitFor(() => expect(signup).toHaveBeenCalledWith('new@example.com', 'password-123'));
+});
+
+test('without credits, upgrade your plan opens the plans page', async () => {
+  setPrefs({ mode: 'managed' });
+  jest.spyOn(api, 'me').mockResolvedValue({ is_paid: false, credits_left: 0 } as never);
+  jest.spyOn(api, 'resumes').mockResolvedValue([resume] as never);
+  jest.spyOn(api, 'models').mockResolvedValue([] as never);
+  await show(<Craft />);
+  await fireEvent.press(await screen.findByText('upgrade your plan', {}, { timeout: 5000 }));
+  expect(mockPush).toHaveBeenCalledWith('/plans');
 });

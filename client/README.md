@@ -26,13 +26,23 @@ deployed dashboard must be served over HTTPS.
 
 | Folder | What is in it |
 |---|---|
-| `src/app` | one folder per page; `(app)` holds the signed-in pages |
+| `src/app` | one folder per page; `(app)` holds the signed-in pages, and its `layout.tsx` the sidebar |
 | `src/api` | the web sign-in session and data hooks, on top of the client in `src/components/common/shared` |
 | `src/components/atoms` | button, input, badge, card, logo |
 | `src/components/molecules` | field, alert, empty state, stat card, tabs, PDF drop and preview, provider picker |
-| `src/components/common` | app shell, data table, job board, resume editor |
+| `src/components/common` | applications table, job board, resume editor |
 | `src/context` | query client, toast and confirm dialog, theme |
-| `src/modules/registry.tsx` | sidebar entries |
+
+### Shared code
+
+`src/components/common/shared` is also used by the extension and the phone app. It has no build step
+or dependencies of its own; each app compiles it and supplies `zod`.
+
+- `client.ts`, `schemas.ts`, `social.ts`, `errors.ts`: the typed API client, sign-in and error messages.
+  Tests are in `extension/tests/api-client.test.ts`.
+- `llm.ts`: calls a model with the user's own key. `plans.ts`: plans and prices.
+- `scenes.ts`: what the suitcase does on each loading page. `web/` draws it, and the animated logo, for
+  the dashboard and the extension. The phone app draws the same scenes itself.
 
 ## Deploy to Azure
 

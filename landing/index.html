@@ -65,12 +65,12 @@
             "@type": "SoftwareApplication",
             "@id": "https://www.jumpjob.in/#app",
             "name": "JumpJob",
-            "description": "Tailors the resume you already have to each job description, checks every rewritten line against your original, and tracks your applications. Works on the web and as a browser extension.",
+            "description": "Tailors the resume you already have to each job description, checks every rewritten line against your original, and tracks your applications. Works on the web, as a browser extension and as an Android app.",
             "url": "https://www.jumpjob.in/",
             "image": "https://www.jumpjob.in/og-image.png",
             "applicationCategory": "BusinessApplication",
             "applicationSubCategory": "Resume tailoring",
-            "operatingSystem": "Web, Chrome, Brave, Firefox",
+            "operatingSystem": "Web, Chrome, Brave, Firefox, Android",
             "publisher": { "@id": "https://www.jumpjob.in/#org" }
           }
         ]
@@ -107,6 +107,17 @@
         <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
         <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7L7 5Z" /></symbol>
         <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M19 11h-1.5a1.5 1.5 0 0 1 0-3H19V5a1 1 0 0 0-1-1h-3v1.5a1.5 1.5 0 0 1-3 0V4H9a1 1 0 0 0-1 1v3H6.5a1.5 1.5 0 0 0 0 3H8v3H6.5a1.5 1.5 0 0 0 0 3H8v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3h-1.5a1.5 1.5 0 0 1 0-3H19v-3Z" /></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+        <symbol id="i-swap" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4M21 7H8M7 13l-4 4 4 4M3 17h13" /></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></symbol>
+        <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" rx="1" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z" /><path d="M9 21v-7h6v7" /></symbol>
+        <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h7" /></symbol>
         <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4.2 3 6.7 2.6-1.2-3-6.6H18L5 3Z" /></symbol>
       </defs>
     </svg>
@@ -122,6 +133,7 @@
         <nav class="nav-links" id="nav-links" aria-label="Main">
           <a href="#how">How it works</a>
           <a href="#extension">Extension</a>
+          <a href="#phone">Phone app</a>
           <a href="#watcher">Watcher</a>
           <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
@@ -219,8 +231,8 @@
                       </div>
                       <div class="acard">
                         <b class="ctitle">Recent applications</b>
-                        <table class="tbl">
-                          <thead><tr><th>Role</th><th>Company</th><th class="c-date">Date</th><th class="c-mode">Run with</th><th>Status</th></tr></thead>
+                        <div class="tbl-box"><table class="tbl">
+                          <thead><tr><th>Role ↕</th><th>Company ↕</th><th class="c-date">Date ↕</th><th class="c-mode">Run with</th><th>Status ↕</th></tr></thead>
                           <tbody>
                             <tr><td>Frontend Engineer</td><td>Northwind Labs</td><td class="c-date">12 Dec 2026</td><td class="c-mode"><span class="badge">Managed</span></td><td><span class="sel">Applied</span></td></tr>
                             <tr><td>Platform Engineer</td><td>Acme Cloud</td><td class="c-date">11 Dec 2026</td><td class="c-mode"><span class="badge">Own key</span></td><td><span class="sel">Saved</span></td></tr>
@@ -228,7 +240,7 @@
                             <tr><td>Software Engineer</td><td>Kite</td><td class="c-date">2 Dec 2026</td><td class="c-mode"><span class="badge">Managed</span></td><td><span class="sel">Interview</span></td></tr>
                             <tr><td>UI Engineer</td><td>Lumen</td><td class="c-date">28 Nov 2026</td><td class="c-mode"><span class="badge">Own key</span></td><td><span class="sel">Offer</span></td></tr>
                           </tbody>
-                        </table>
+                        </table></div>
                       </div>
                     </div>
                   </div>
@@ -291,7 +303,7 @@
                           <p class="lbl">Resume</p>
                           <span class="sel">Base resume</span>
                           <p class="lbl">Model</p>
-                          <span class="sel">Standard · 1 credit</span>
+                          <span class="sel">Claude Haiku 5.5 · 1 credit</span>
                           <p class="lbl">Job link (optional)</p>
                           <span class="input">https://careers.northwind.example/jobs/frontend</span>
                           <div class="mini-sheet">
@@ -323,7 +335,7 @@
           </div>
           <div class="step-shot reveal">
           <figure class="shot" aria-label="A crafted resume: the PDF preview, with the keywords found and missing, and the truth check counts beside it">
-            <div class="stage-wrap" data-w="960" data-h="700" data-nw="440" data-nh="900">
+            <div class="stage-wrap" data-w="1060" data-h="770" data-nw="440" data-nh="900">
               <div class="stage" aria-hidden="true">
                 <div class="app mini">
                   <aside class="side slim">
@@ -345,6 +357,8 @@
                         <span class="actions">
                           <span class="gbtn hide-n"><svg class="i"><use href="#i-left" /></svg>Tracker</span>
                           <span class="sel">Applied</span>
+                          <span class="obtn hide-n"><svg class="i"><use href="#i-external" /></svg>Job posting</span>
+                          <span class="obtn danger hide-n">Delete</span>
                           <span class="obtn hide-n">Edit</span>
                           <span class="pbtn"><svg class="i"><use href="#i-download" /></svg>Download PDF</span>
                         </span>
@@ -391,7 +405,7 @@
                           </div>
                           <div class="acard">
                             <b class="ctitle">Made with</b>
-                            <p>Managed · Standard</p>
+                            <p>Managed · Claude Haiku 5.5</p>
                           </div>
                         </div>
                       </div>
@@ -416,7 +430,7 @@
           </div>
           <div class="step-shot reveal">
           <figure class="shot" data-demo="board" aria-label="The job tracker: applications in Saved, Applied, Interview, Offer and Rejected columns">
-            <div class="stage-wrap" data-w="960" data-h="520" data-nw="440" data-nh="560">
+            <div class="stage-wrap" data-w="960" data-h="590" data-nw="440" data-nh="590">
               <div class="stage" aria-hidden="true">
                 <div class="app mini">
                   <aside class="side slim">
@@ -433,7 +447,8 @@
                       <span class="badge">86 credits</span>
                     </div>
                     <div class="content">
-                      <div class="ph"><b class="ph-title">Job tracker</b><span class="seg2"><span class="on">Board</span><span>Table</span></span></div>
+                      <div class="ph"><span><b class="ph-title">Job tracker</b><small class="dim">Drag a card to change its status</small></span><span class="pbtn"><svg class="i"><use href="#i-plus" /></svg>Craft a resume</span></div>
+                      <div class="row-b"><span class="seg2"><span class="on">Board</span><span>Table</span></span><span class="input search">Search role or company</span></div>
                       <div class="board" data-el="board">
                         <div class="col" data-col="saved">
                           <p class="col-h">Saved <span class="badge" data-count>2</span></p>
@@ -480,13 +495,13 @@
             <p>The browser extension brings the same crafting to any job page, without copy and paste.</p>
             <ol class="marked">
               <li><span class="mk">1</span><span><b>Pin it to your toolbar.</b> Open JumpJob from the toolbar on any tab.</span></li>
-              <li><span class="mk">2</span><span><b>Click the round button.</b> It sits in the bottom-left corner of the page you are on.</span></li>
-              <li><span class="mk">3</span><span><b>Craft in the panel.</b> It reads the job from the page and writes your resume there. The result also lands in your dashboard.</span></li>
+              <li><span class="mk">2</span><span><b>Click the JumpJob button.</b> It sits in the bottom-left corner of the page you are on.</span></li>
+              <li><span class="mk">3</span><span><b>Craft in the panel.</b> It has already read the job from the page. Press Craft resume, and the result also lands in your tracker.</span></li>
             </ol>
             <p class="fineprint">For Chrome, Brave and Firefox. Coming soon to the stores. Works with managed AI, your own key, or a local model.</p>
           </div>
           <div class="step-shot reveal">
-            <figure class="shot" aria-label="The JumpJob extension in a browser: the icon pinned in the toolbar, the round button in the corner of a job post, and the panel open with the job read from the page">
+            <figure class="shot" aria-label="The JumpJob extension in a browser: the icon pinned in the toolbar, the JumpJob button in the corner of a job post, and the panel open with the job read from the page">
               <div class="stage-wrap" data-w="900" data-h="680" data-nw="440" data-nh="760">
                 <div class="stage" aria-hidden="true">
                   <div class="bx">
@@ -524,26 +539,16 @@
                     </div>
 
                     <div class="bx-panel">
-                      <div class="xp-head"><svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo" /></svg><b>JumpJob</b><span class="xbadge">85 credits</span></div>
-                      <div class="xp-body">
-                        <p class="xh">Job description</p>
-                        <div class="xta">
-                          <b>Frontend Engineer · Northwind Labs</b>
-                          <span>Build product UI in React and TypeScript on Next.js. Grow our design system with Tailwind CSS. Own performance and Core Web Vitals…</span>
-                        </div>
-                        <p class="xrow"><span>2,841 / 20,000 · from page</span><b>Read from page</b></p>
-                        <p class="xseg"><span class="on">Managed</span><span>Own key</span><span>Local</span></p>
-                        <span class="xbtn">Craft resume</span>
-                        <div class="xresult">
-                          <b>Frontend Engineer</b>
-                          <span class="xmuted">Northwind Labs · 11 of 14 keywords are in your resume</span>
-                          <span class="xbtn">Download PDF</span>
-                          <span class="xrow2"><span class="xobtn">Mark as applied</span><span class="xobtn">Edit on the web</span></span>
-                        </div>
+                      <span class="mk m3">3</span>
+                      <div class="xp-head"><svg class="logo" width="26" height="26" aria-hidden="true"><use href="#logo" /></svg><b>JumpJob</b><svg class="i"><use href="#i-home" /></svg><svg class="i"><use href="#i-dots" /></svg><svg class="i"><use href="#i-x" /></svg></div>
+                      <div class="xbox xtag">
+                        <span class="xhole"><i></i></span>
+                        <span class="xjob"><b>Frontend Engineer · Northwind Labs</b><span class="xrow"><span>northwind.example · 412 words</span><u>Check it</u></span></span>
                       </div>
-                      <div class="xp-foot"><span>Dashboard</span><span>Settings</span><span class="push">Log out</span></div>
+                      <div class="xbox xline"><svg class="i"><use href="#i-file" /></svg><span><small>Resume</small><b>Base resume</b></span><svg class="i push"><use href="#i-chevron" /></svg></div>
+                      <div class="xbox xline"><svg class="i"><use href="#i-cpu" /></svg><span><small>Written by</small><b>Claude Haiku 5.5</b></span><span class="xbadge push">85 credits</span><svg class="i"><use href="#i-chevron" /></svg></div>
+                      <span class="xbtn">Craft resume</span>
                     </div>
-                    <span class="mk m3">3</span>
 
                     <span class="launcher"><svg class="logo" width="30" height="30" aria-hidden="true"><use href="#logo" /></svg></span>
                     <span class="mk m2">2</span>
@@ -555,14 +560,73 @@
         </div>
       </section>
 
+      <!-- ============ Phone app: copies of the Tracker and of one application in mobile-client ============ -->
+      <section class="section" id="phone">
+        <div class="wrap-wide step-row">
+          <div class="step-text reveal">
+            <h2>Your search, in your pocket.</h2>
+            <p>The Android app opens on your tracker, because that is what you need when a recruiter calls. Same account, same resumes, same board.</p>
+            <ul class="plain">
+              <li>Swipe between stages, and move a job on with one tap.</li>
+              <li>Share a job from your browser to JumpJob, or paste it, and craft a resume there.</li>
+              <li>Check the keywords and the truth check, then send the PDF from your phone.</li>
+            </ul>
+            <p class="fineprint">For Android. Coming soon to Google Play. Works with managed AI or your own key.</p>
+          </div>
+          <div class="step-shot reveal">
+            <figure class="shot" aria-label="The JumpJob Android app: the tracker on the Applied stage, and a crafted resume with its keywords and truth check">
+              <div class="stage-wrap" data-w="720" data-h="740" data-nw="372" data-nh="700" data-below="480">
+                <div class="stage" aria-hidden="true">
+                  <div class="phone back">
+                    <div class="pscreen">
+                      <div class="pback"><svg class="i"><use href="#i-left" /></svg></div>
+                      <p class="ptitle">Frontend Engineer</p>
+                      <p class="psub">Northwind Labs · 12 Dec 2026</p>
+                      <div class="plist"><p>Stage<span>Applied</span></p><p>Open job posting<svg class="i"><use href="#i-chevron" /></svg></p></div>
+                      <b class="psec">Keywords: 11 of 14 in your resume</b>
+                      <div class="plist pchips"><span><svg class="i"><use href="#i-check" /></svg>React</span><span><svg class="i"><use href="#i-check" /></svg>TypeScript</span><span><svg class="i"><use href="#i-check" /></svg>Next.js</span><span><svg class="i"><use href="#i-check" /></svg>REST APIs</span><span><svg class="i"><use href="#i-check" /></svg>CI/CD</span><span class="dash">GraphQL</span><span class="dash">Playwright</span></div>
+                      <b class="psec">Truth check</b>
+                      <div class="plist"><p>Claims checked<span>18</span></p><p>Rejected and restored<span>2</span></p><p>Flagged for you<span>1</span></p></div>
+                    </div>
+                    <div class="pfoot"><span class="obtn"><svg class="i"><use href="#i-copy" /></svg>Copy text</span><span class="pbtn"><svg class="i"><use href="#i-share" /></svg>Share PDF</span></div>
+                  </div>
+                  <div class="phone front">
+                    <div class="pscreen">
+                      <p class="ptitle">Tracker</p>
+                      <p class="psub">8 jobs, 5 in progress</p>
+                      <div class="pstages"><span><b>2</b>Saved</span><span class="on"><b>3</b>Applied</span><span><b>2</b>Interview</span><span><b>1</b>Offer</span><span><b>0</b>Rejected</span></div>
+                      <div class="pcards">
+                        <div class="pbox">
+                          <div class="pjob"><span class="pinit">N</span><span><b>Frontend Engineer</b><small>Northwind Labs · 12 Dec 2026</small></span></div>
+                          <div class="pmoves"><b>Move to Interview<svg class="i"><use href="#i-right" /></svg></b><span><svg class="i"><use href="#i-swap" /></svg></span></div>
+                        </div>
+                        <div class="pbox">
+                          <div class="pjob"><span class="pinit">H</span><span><b>Backend Engineer</b><small>Harbor · 8 Dec 2026</small></span></div>
+                          <div class="pmoves"><b>Move to Interview<svg class="i"><use href="#i-right" /></svg></b><span><svg class="i"><use href="#i-swap" /></svg></span></div>
+                        </div>
+                        <div class="pbox">
+                          <div class="pjob"><span class="pinit">T</span><span><b>Web Developer</b><small>Tandem · 5 Dec 2026</small></span></div>
+                          <div class="pmoves"><b>Move to Interview<svg class="i"><use href="#i-right" /></svg></b><span><svg class="i"><use href="#i-swap" /></svg></span></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ptabs"><span class="on"><i><svg class="i"><use href="#i-kanban" /></svg></i>Tracker</span><span><i><svg class="i"><use href="#i-sparkles" /></svg></i>Craft</span><span><i><svg class="i"><use href="#i-file" /></svg></i>Resumes</span><span><i><svg class="i"><use href="#i-user" /></svg></i>Account</span></div>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ Website Watcher ============ -->
       <section class="section" id="watcher">
-        <div class="wrap-wide step-row watch-row">
+        <div class="wrap-wide step-row flip watch-row">
           <div class="step-text reveal">
             <h2>Hear about new roles first.</h2>
             <p>Website Watcher keeps an eye on the careers pages you choose. When a matching role opens, it tells you, with a tailored resume ready.</p>
             <ul class="plain">
-              <li>Alerts in the extension and by email; on Pro, WhatsApp too, as a digest.</li>
+              <li>Alerts in the extension, by email and on your phone. On Pro, WhatsApp too, as a digest.</li>
               <li>How many pages it watches, and how often it checks, depends on your plan.</li>
               <li>On Pro, auto-apply fills in the application with your resume. It is off until you turn it on, and you solve every captcha.</li>
             </ul>
@@ -668,7 +732,7 @@
               <h3>Where your data goes</h3>
               <ul class="plain">
                 <li>Resumes and results are saved to your account so the dashboard and tracker work. Delete a resume any time.</li>
-                <li>With your own key, the extension calls your provider directly. The key stays in your browser and never reaches us.</li>
+                <li>With your own key, the extension or the phone app calls your provider directly. The key stays on your device and never reaches us.</li>
                 <li>With a local model, the writing runs on your own machine, through Ollama.</li>
                 <li>We do not sell your resume or your data. <!-- VERIFY --></li>
               </ul>
@@ -707,8 +771,12 @@
               <p>No. You can paste a job description into the web dashboard. The extension for Chrome, Brave and Firefox saves the copy and paste: it reads the job from the page you are on.</p>
             </details>
             <details>
+              <summary>Is there a phone app?</summary>
+              <p>Yes, for Android, coming soon to Google Play. It has your tracker, your resumes and crafting, with the same account as the dashboard. A local model needs a computer, so on the phone you use managed AI or your own key, which stays on the phone.</p>
+            </details>
+            <details>
               <summary>Where does my data go?</summary>
-              <p>Your resumes and crafted results are saved to your account so the dashboard and tracker work. Your API key stays in your browser and is never sent to us. With a local model, the writing happens on your own machine.</p>
+              <p>Your resumes and crafted results are saved to your account so the dashboard and tracker work. Your API key stays in your browser or on your phone and is never sent to us. With a local model, the writing happens on your own machine.</p>
             </details>
             <details>
               <summary>Do I need an API key?</summary>
@@ -741,10 +809,23 @@
           <div class="cta-row reveal">
             <a class="btn btn-primary btn-lg" href="mailto:b@jumpjob.in?subject=JumpJob%20waitlist&amp;body=Hi%2C%20please%20add%20me%20to%20the%20JumpJob%20waitlist.%0A%0ABrowser%3A%20">Join the waitlist</a>
           </div>
-          <p class="fineprint reveal">The button opens an email to us. We write back when it opens.</p>
+          <p class="fineprint reveal">You send us a short email. We write back when it opens.</p>
         </div>
       </section>
     </main>
+
+    <dialog class="join" aria-labelledby="join-title" data-join>
+      <button class="icon-btn join-close" type="button" aria-label="Close" data-join-close><svg class="i" aria-hidden="true"><use href="#i-x" /></svg></button>
+      <h2 id="join-title">Join the waitlist</h2>
+      <p class="dim">Send us the email we have written for you. Where do you write yours?</p>
+      <a class="btn btn-primary full" target="_blank" rel="noopener" data-join-gmail>Gmail</a>
+      <a class="btn btn-ghost full" target="_blank" rel="noopener" data-join-outlook>Outlook</a>
+      <a class="btn btn-ghost full" data-join-app>Email app on this device</a>
+      <p class="join-copy">
+        <span>Or write to <b>b@jumpjob.in</b></span>
+        <button class="btn btn-ghost btn-sm" type="button" data-join-copy>Copy</button>
+      </p>
+    </dialog>
 
     <footer class="footer">
       <div class="wrap footer-inner">

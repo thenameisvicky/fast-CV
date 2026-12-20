@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { writeFailure, writeSuccess } from '../infrastructure/http/responseHandler';
 import type { Logger } from '../infrastructure/logger/logger';
+import { PLANS_PAGE_HEADERS } from './constants';
 import type { BillingService } from './service';
 import type { BillingResponse } from './types';
 
@@ -33,6 +34,17 @@ export class BillingController {
       writeSuccess(res, 200, body);
     } catch (err) {
       this.logger.error({ err, userId: user.id }, '[INTERNAL][BILLING][SUMMARY] failed');
+      writeFailure(res, err);
+    }
+  };
+
+  plansPage = async (req: Request, res: Response): Promise<void> => {
+    const user = req.user!;
+    try {
+      const html = this.service.plansPage(user);
+      res.status(200).set(PLANS_PAGE_HEADERS).type('html').send(html);
+    } catch (err) {
+      this.logger.error({ err, userId: user.id }, '[INTERNAL][BILLING][PLANS] failed');
       writeFailure(res, err);
     }
   };

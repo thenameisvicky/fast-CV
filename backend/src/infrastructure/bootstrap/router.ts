@@ -2,13 +2,13 @@ import express, { type Express, type RequestHandler } from 'express';
 import type { AuthMiddleware } from '../middleware/middleware';
 import { DEFAULT_BODY_LIMIT } from '../middleware/constants';
 
+type Verb = 'get' | 'post' | 'put' | 'delete';
+
 export interface RouteOptions {
-  /** Runs before the body is parsed and after authentication: per-route rate limits. */
   limits?: RequestHandler[];
   bodyLimit?: string;
 }
 
-/** Patterns look like the reference's: `'POST /api/v1/auth/login'`. */
 export class Router {
   constructor(
     private readonly app: Express,
@@ -17,23 +17,17 @@ export class Router {
   ) {}
 
   handlePublic(pattern: string, handler: RequestHandler, options: RouteOptions = {}): void {
-    this.handle(pattern, options.limits ?? [], handler, options);
+    const [method, path] = pattern.split(' ');
+    const verb = method!.toLowerCase() as Verb;
+    const parser = express.json({ limit: options.bodyLimit ?? DEFAULT_BODY_LIMIT });
+    this.app[verb](path!, ...(options.limits ?? []), parser, handler);
   }
 
   handleProtected(pattern: string, handler: RequestHandler, options: RouteOptions = {}): void {
-    const before = [this.authMiddleware.protect, this.userLimit, ...(options.limits ?? [])];
-    this.handle(pattern, before, handler, options);
-  }
-
-  private handle(
-    pattern: string,
-    before: RequestHandler[],
-    handler: RequestHandler,
-    options: RouteOptions,
-  ): void {
     const [method, path] = pattern.split(' ');
-    const verb = method!.toLowerCase() as 'get' | 'post' | 'put' | 'delete';
+    const verb = method!.toLowerCase() as Verb;
     const parser = express.json({ limit: options.bodyLimit ?? DEFAULT_BODY_LIMIT });
-    this.app[verb](path!, ...before, parser, handler);
+    const { protect } = this.authMiddleware;
+    this.app[verb](path!, protect, this.userLimit, ...(options.limits ?? []), parser, handler);
   }
 }

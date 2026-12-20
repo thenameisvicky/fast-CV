@@ -33,7 +33,6 @@ export function PdfPreview({
       if (made) URL.revokeObjectURL(made);
     };
     // The source object is rebuilt on every render; `version` says when it changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
   if (error) return <Alert>{error}</Alert>;

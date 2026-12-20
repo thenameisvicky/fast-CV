@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import { MAX_JOB_CHARS, MIN_JOB_CHARS } from '@jumpjob/shared';
 import { fieldErrors, isBlocked, message } from '@/api';
 import { craft, type CraftInput } from '@/api/craft';
@@ -17,6 +18,7 @@ import { Screen } from '@/ui/Screen';
 import { Segmented } from '@/ui/Segmented';
 import { OptionSheet } from '@/ui/Sheet';
 import { Empty, ErrorState, Notice } from '@/ui/States';
+import { T } from '@/ui/Text';
 
 export default function Craft() {
   const router = useRouter();
@@ -126,7 +128,21 @@ export default function Craft() {
               { value: 'byo', label: 'Own key' },
             ]}
           />
-          <Notice text={mode === 'managed' && locked ? 'No credits left. Use your own key, or see your plan.' : ''} />
+          <Notice
+            text={
+              mode === 'managed' && locked ? (
+                <>
+                  No credits left. Use your own key, or{' '}
+                  <T variant="callout" accessibilityRole="link" onPress={() => router.push('/plans')} style={styles.link}>
+                    upgrade your plan
+                  </T>
+                  .
+                </>
+              ) : (
+                ''
+              )
+            }
+          />
           <Section>
             <Row title="Resume" value={resume.name} onPress={() => setSheet('resume')} />
             {mode === 'managed' ? (
@@ -156,3 +172,7 @@ export default function Craft() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  link: { fontWeight: '600', textDecorationLine: 'underline' },
+});

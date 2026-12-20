@@ -71,7 +71,7 @@ export default function Account() {
           {billing.data.usage.length > 0 && (
             <Section title="Recent managed use">
               {billing.data.usage.slice(0, 5).map((u) => (
-                <Row key={u.id} title={u.model} subtitle={date(u.created_at)} value={`${u.credits_spent} credits`} />
+                <Row key={u.id} title={u.model} subtitle={date(u.created_at)} value={`${u.credits_spent} credit${u.credits_spent === 1 ? '' : 's'}`} />
               ))}
             </Section>
           )}

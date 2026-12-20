@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>JumpJob plans</title>
+    <style>
+      :root {
+        --bg: #fbf7ef;
+        --surface: #fffdf8;
+        --muted: #f1e8d7;
+        --text: #1b1b1d;
+        --secondary: #665f51;
+        --border: #e2d7c2;
+        --edge: #1b1b1d;
+        --primary: #1f6f54;
+        --on-primary: #fbf7ef;
+        --tick: #1f6f54;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131315;
+          --surface: #1b1b1d;
+          --muted: #29282a;
+          --text: #f1e8d7;
+          --secondary: #b3aa99;
+          --border: #363436;
+          --edge: #b3aa99;
+          --tick: #caa228;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 24px 16px 40px;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .sub,
+      .detail,
+      .notes {
+        color: var(--secondary);
+        font-size: 14px;
+      }
+      .period {
+        position: absolute;
+        opacity: 0;
+      }
+      .periods {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        max-width: 420px;
+        margin: 20px 0;
+        padding: 4px;
+        border: 1.5px solid var(--edge);
+        border-radius: 12px;
+        background: var(--muted);
+      }
+      .periods label {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        border-radius: 8px;
+        color: var(--secondary);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #monthly:checked ~ .periods [for='monthly'],
+      #quarterly:checked ~ .periods [for='quarterly'],
+      #yearly:checked ~ .periods [for='yearly'] {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .period:focus-visible ~ .periods {
+        outline: 2px solid #caa228;
+        outline-offset: 2px;
+      }
+      .price {
+        display: none;
+      }
+      #monthly:checked ~ .plans .monthly,
+      #quarterly:checked ~ .plans .quarterly,
+      #yearly:checked ~ .plans .yearly {
+        display: block;
+      }
+      .plans {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+        gap: 16px;
+      }
+      .plan {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+        border: 1.5px solid var(--edge);
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: 0 3px 0 var(--edge);
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 28px;
+      }
+      .badge {
+        padding: 3px 10px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .amount {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .amount small {
+        color: var(--secondary);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      ul {
+        display: grid;
+        flex: 1;
+        align-content: start;
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+        font-size: 15px;
+      }
+      li {
+        position: relative;
+        padding-left: 26px;
+      }
+      li::before {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        width: 6px;
+        height: 11px;
+        border: solid var(--tick);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .soon {
+        padding: 11px;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        background: var(--muted);
+        color: var(--secondary);
+        font-size: 15px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .notes {
+        display: grid;
+        gap: 8px;
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Upgrade your plan</h1>
+    <p class="sub">Every limit is per month, whichever way you pay.</p>
+
+    <input class="period" type="radio" name="period" id="monthly" />
+    <input class="period" type="radio" name="period" id="quarterly" />
+    <input class="period" type="radio" name="period" id="yearly" checked />
+    <div class="periods">
+      <label for="monthly">Monthly</label>
+      <label for="quarterly">Quarterly</label>
+      <label for="yearly">Yearly</label>
+    </div>
+
+    <main class="plans">
+      {{#plans}}
+      <section class="plan">
+        <div class="head">
+          <h2>{{name}}</h2>
+          {{#current}}<span class="badge">Current</span>{{/current}}
+        </div>
+        <div>
+          {{#prices}}
+          <div class="price {{period}}">
+            <p class="amount">{{perMonth}}<small>/month</small></p>
+            <p class="detail">{{detail}}</p>
+          </div>
+          {{/prices}}
+        </div>
+        <ul>
+          {{#features}}
+          <li>{{item}}</li>
+          {{/features}}
+        </ul>
+        {{#buyable}}
+        <p class="soon">Coming soon</p>
+        {{/buyable}}
+      </section>
+      {{/plans}}
+    </main>
+
+    <div class="notes">
+      <p>Prices include all taxes where applicable; cancel any time.</p>
+      <p>
+        Yearly and quarterly plans: full refund within {{refundDays}} days if you used fewer than
+        {{refundCredits}} credits. After that, no refunds; you keep access until the period ends.
+      </p>
+    </div>
+  </body>
+</html>

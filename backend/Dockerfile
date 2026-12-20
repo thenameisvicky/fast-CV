@@ -18,6 +18,7 @@ COPY --from=build /app/dist ./dist
 COPY backend/package.json ./
 COPY backend/migrations ./migrations
 COPY backend/assets ./assets
+COPY backend/src/views ./src/views
 USER node
 EXPOSE 8080
 CMD ["node", "--disallow-code-generation-from-strings", "--enable-source-maps", "dist/server.js"]
