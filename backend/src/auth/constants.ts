@@ -1,0 +1,14 @@
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
+export const REFRESH_TOKEN_BYTES = 32;
+export const REFRESH_TOKEN_DAYS = 30;
+export const SESSION_HEADER = 'x-session';
+export const REFRESH_COOKIE = 'jumpjob_rt';
+export const REFRESH_COOKIE_PATH = '/api/v1/auth';
+export const ARGON_OPTIONS = { timeCost: 3, memoryCost: 64 * 1024, parallelism: 2 };
+export const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
+export const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+export const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
+export const GITHUB_TOKEN_URL = 'https://github.com/login/oauth/access_token';
+export const GITHUB_API_URL = 'https://api.github.com';
+export const PROVIDER_TIMEOUT_MS = 15_000;

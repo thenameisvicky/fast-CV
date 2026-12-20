@@ -20,6 +20,8 @@ export interface Prefs {
 export interface Craft {
   status: 'running' | 'done' | 'failed';
   startedAt: number;
+  mode?: Mode;
+  jobTitle?: string;
   stage?: string;
   error?: string;
   wireId?: string;

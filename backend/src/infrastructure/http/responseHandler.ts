@@ -2,6 +2,7 @@ import type { RequestHandler, Response } from 'express';
 import type { z } from 'zod';
 import {
   AppError,
+  UnauthorizedError,
   ValidationError,
   type AuthFunc,
   type ControllerFunc,
@@ -22,7 +23,6 @@ export function writeError(
   res.status(status).json({ error: { code, message, fields } });
 }
 
-/** Maps an error to its response. It never logs: the caller logs at its own line. */
 export function writeFailure(res: Response, err: unknown): void {
   if (err instanceof AppError) {
     writeError(res, err.status, err.code, err.message, err.fields);
@@ -31,14 +31,13 @@ export function writeFailure(res: Response, err: unknown): void {
   writeError(res, 500, 'internal_error', 'unable to process request');
 }
 
-/** Runs auth, then validator, then controller. Anything thrown reaches the last-resort handler. */
 export function responseHandler<T>(
   auth: AuthFunc | null,
   controller: ControllerFunc<T>,
   validator: ValidatorFunc<T>,
 ): RequestHandler {
   return async (req, res) => {
-    if (auth) await auth(req);
+    if (auth && !auth(req)) throw new UnauthorizedError();
     const payload = validator(req);
     await controller(req, res, payload);
   };

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "JumpJob",
+    "slug": "jumpjob",
+    "version": "0.1.0",
+    "scheme": "jumpjob",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "platforms": ["android"],
+    "android": {
+      "package": "in.jumpjob.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#1F6F54" }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-sharing",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/adaptive-icon.png", "backgroundColor": "#1F6F54" }],
+      "./plugins/with-share-text"
+    ]
+  }
+}

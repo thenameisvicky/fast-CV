@@ -3,18 +3,18 @@
  * block that reads most like one. Runs inside the page, also through scripting.executeScript,
  * so it must not use anything from outside its own body.
  */
-export function extractJob(): { text: string; how: string; url: string } {
+export function extractJob(): { text: string; title: string; url: string } {
   const MAX = 20_000;
-  const found = (text: string, how: string) => ({
+  const found = (text: string) => ({
     text: text.slice(0, MAX),
-    how,
+    title: document.title.trim() || location.hostname,
     url: location.href,
   });
   const read = (el: Element | null) =>
     ((el as HTMLElement | null)?.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
 
   const selection = String(window.getSelection() || '').trim();
-  if (selection.length > 250) return found(selection, 'your selection');
+  if (selection.length > 250) return found(selection);
 
   const known = [
     '#job-details',
@@ -33,7 +33,7 @@ export function extractJob(): { text: string; how: string; url: string } {
   ];
   for (const query of known) {
     const text = read(document.querySelector(query));
-    if (text.length > 400) return found(text, 'the job section');
+    if (text.length > 400) return found(text);
   }
 
   const noise = /(^|\s)(nav|footer|header|aside|menu|sidebar|cookie|banner|advert|promo|related|similar|recommend)/i;
@@ -61,8 +61,8 @@ export function extractJob(): { text: string; how: string; url: string } {
     for (const c of candidates) {
       if (c !== best && best.el.contains(c.el) && c.text.length > best.text.length * 0.85) chosen = c;
     }
-    return found(chosen.text, 'the job section');
+    return found(chosen.text);
   }
   const body = read(document.body);
-  return body.length > 400 ? found(body, 'the whole page') : found('', '');
+  return body.length > 400 ? found(body) : found('');
 }

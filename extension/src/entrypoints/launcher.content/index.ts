@@ -2,7 +2,8 @@ import { browser, createShadowRootUi, defineContentScript } from '#imports';
 import { DASHBOARD_URL } from '@/lib/config';
 import { extractJob } from '@/lib/jd';
 import { JOB_SITES } from '@/lib/sites';
-import logo from '@/assets/logo.png?inline';
+import type { FrameMessage } from '@/ui/frame';
+import { drawLogo } from '@/ui/logo';
 import './style.css';
 
 type State = { bottom: number; hiddenHosts: string[] };
@@ -41,14 +42,13 @@ export default defineContentScript({
         const button = element('button', 'button');
         const dismiss = element('button', 'dismiss');
         const panel = element('iframe', 'panel');
-        const image = element('img', 'logo');
 
-        image.src = logo;
-        image.alt = '';
         button.type = dismiss.type = 'button';
         button.setAttribute('aria-label', 'Open JumpJob');
         button.setAttribute('aria-expanded', 'false');
-        button.append(image);
+        const draw = () => button.replaceChildren(drawLogo(30));
+        draw();
+        button.addEventListener('pointerenter', draw);
         dismiss.textContent = '×';
         dismiss.title = 'Hide on this site';
         dismiss.setAttribute('aria-label', 'Hide JumpJob on this site');
@@ -65,6 +65,14 @@ export default defineContentScript({
           panel.hidden = !open;
           button.setAttribute('aria-expanded', String(open));
         };
+
+        // the page can post messages too, so only the panel's own window is listened to
+        ctx.addEventListener(window, 'message', (e) => {
+          if (e.source !== panel.contentWindow) return;
+          const message = e.data as FrameMessage;
+          if (message.jumpjob === 'close') toggle(false);
+          if (message.jumpjob === 'height') panel.style.setProperty('--height', `${message.height}px`);
+        });
 
         // drag up and down; a press without movement is a click
         let from: { y: number; bottom: number } | null = null;

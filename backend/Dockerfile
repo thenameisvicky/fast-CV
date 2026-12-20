@@ -12,14 +12,12 @@ FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends chromium fonts-liberation \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-ENV NODE_ENV=production JW_CHROME=/usr/bin/chromium RESUME_ENGINE_DIR=/app/server
+ENV NODE_ENV=production JW_CHROME=/usr/bin/chromium
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY backend/package.json ./
 COPY backend/migrations ./migrations
-COPY backend/web ./web
-COPY server ./server
-COPY extension/fonts ./extension/fonts
+COPY backend/assets ./assets
 USER node
 EXPOSE 8080
 CMD ["node", "--disallow-code-generation-from-strings", "--enable-source-maps", "dist/server.js"]

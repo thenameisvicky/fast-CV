@@ -3,7 +3,8 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: fastcv
+      POSTGRES_DB: jumpjob
+    volumes: ['pgdata:/var/lib/postgresql/data']
     ports: ['${POSTGRES_PORT:-5432}:5432']
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'postgres']
@@ -16,16 +17,37 @@ services:
       test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
       interval: 5s
       retries: 30
-  app:
+  migrate:
     profiles: ['app']
-    build:
+    build: &build
       context: ..
       dockerfile: backend/Dockerfile
-    env_file: .env
+    image: jumpjob-backend
+    command: ['node', '--enable-source-maps', 'dist/src/infrastructure/storage/migrate.js']
     environment:
-      DB_URI: postgres://postgres:postgres@postgres:5432/fastcv
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
-    ports: ['${PORT:-8080}:8080']
+      DB_URI: postgres://postgres:postgres@postgres:5432/jumpjob
     depends_on:
       postgres: { condition: service_healthy }
+  app:
+    profiles: ['app']
+    build: *build
+    image: jumpjob-backend
+    environment:
+      ENV: local
+      DB_URI: postgres://postgres:postgres@postgres:5432/jumpjob
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      ENCRYPTION_KEY:
+      JWT_SECRET:
+      GOOGLE_CLIENT_ID_WEB:
+      GOOGLE_CLIENT_SECRET:
+      GITHUB_CLIENT_ID:
+      GITHUB_CLIENT_SECRET:
+      ANTHROPIC_API_KEY:
+      OPENAI_API_KEY:
+      MANAGED_ENABLED:
+    ports: ['${PORT:-8080}:8080']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
       rabbitmq: { condition: service_healthy }
+volumes:
+  pgdata:

@@ -19,7 +19,7 @@ export const mochaHooks = {
   async beforeAll(this: Mocha.Context) {
     this.timeout(120_000);
     const { default: EmbeddedPostgres } = await import('embedded-postgres');
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'fastcv-pg-'));
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'jumpjob-pg-'));
     const port = await freePort();
     const pg = new EmbeddedPostgres({
       databaseDir: dir,
@@ -31,12 +31,12 @@ export const mochaHooks = {
     });
     await pg.initialise();
     await pg.start();
-    await pg.createDatabase('fastcv_test');
+    await pg.createDatabase('jumpjob_test');
     stop = async () => {
       await pg.stop();
       await rm(dir, { recursive: true, force: true });
     };
-    const url = `postgres://postgres:postgres@127.0.0.1:${port}/fastcv_test`;
+    const url = `postgres://postgres:postgres@127.0.0.1:${port}/jumpjob_test`;
     await applyMigrations(url);
     process.env.DB_URI = url;
   },

@@ -1,6 +1,6 @@
 import { Writable } from 'node:stream';
-import { createApplication, type Application } from '../../bootstrap/app';
-import type { Overrides } from '../../bootstrap/dependencies';
+import { createApplication, type Application } from '../../infrastructure/bootstrap/app';
+import type { Overrides } from '../../infrastructure/bootstrap/dependencies';
 import { newLogger } from '../../infrastructure/logger/logger';
 import { setTestEnv } from './env';
 

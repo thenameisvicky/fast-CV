@@ -11,7 +11,9 @@ function caller(): { caller?: string } {
   const frames = (new Error().stack ?? '').split('\n').slice(1);
   const frame = frames.find(
     (line) =>
-      !line.includes('node_modules') && !line.includes('node:') && !line.includes('logger.'),
+      !line.includes('node_modules') &&
+      !line.includes('node:') &&
+      !/logger\/logger\.[jt]s/.test(line),
   );
   const location = frame?.match(/\(?([^()\s]+:\d+):\d+\)?$/)?.[1];
   return location ? { caller: path.relative(process.cwd(), location) } : {};

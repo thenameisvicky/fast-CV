@@ -28,9 +28,11 @@ Load it: `chrome://extensions` or `brave://extensions` → Developer mode → **
 | `src/entrypoints/background.ts` | the only code that holds the sign-in and calls JumpJob or a model |
 | `src/entrypoints/launcher.content` | the button on job pages; it opens the panel in an iframe |
 | `src/entrypoints/{panel,popup,sidepanel}` | one panel, three places |
+| `src/entrypoints/welcome` | set-up steps, opened once after installing |
 | `src/entrypoints/options` | your API keys, local model, hidden and added sites |
 | `src/lib` | messages, page reading, tailoring with your own key or a local model |
-| `src/ui` | the panel: craft for the open job, then download, mark applied or open it on the web |
+| `src/ui` | the panel: a first screen of boxed rows, each opening its own screen |
+| `src/ui/logo.{ts,css}` | the animated logo, drawn once and used everywhere |
 | `../client/src/components/common/shared` | the API client, shared with the dashboard |
 
 The extension only does what belongs beside a job posting. Resumes, the job tracker, plans and
@@ -41,8 +43,6 @@ stay in the browser's extension storage and are sent only to their provider.
 
 The button appears on the job boards in `src/lib/sites.ts`. On any other site, open the toolbar
 popup and choose **Show button on this site**.
-
-`fonts/` is not part of the extension: the backend's PDF output reads it.
 
 ## Tests
 

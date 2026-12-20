@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { DEFAULT_LOCAL_URL, DEFAULT_MODELS, type Vendor } from '@jumpjob/shared';
 import { call } from '@/lib/rpc';
 import { store, type Launcher, type Prefs } from '@/lib/store';
-import { Alert, Button, control, Field } from '@/ui/atoms';
+import { Alert, Button, control, Field, Logo } from '@/ui/atoms';
 import { mount } from '@/ui/mount';
 
 const VENDORS: { id: Vendor; label: string }[] = [
@@ -14,7 +14,7 @@ const VENDORS: { id: Vendor; label: string }[] = [
 ];
 
 const Section = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => (
-  <section className="space-y-3 rounded-xl border p-5">
+  <section className="box space-y-3 p-5">
     <div>
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="text-muted-foreground">{text}</p>
@@ -47,7 +47,7 @@ function Models({ prefs }: { prefs: Prefs }) {
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-5"
       onInput={() => setSaved(false)}
       onSubmit={(e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -127,8 +127,10 @@ function Options() {
   const logout = useMutation({ mutationFn: () => call('logout') });
   if (!data) return null;
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-6">
-      <h1 className="text-2xl font-bold tracking-tight">JumpJob settings</h1>
+    <main className="mx-auto max-w-2xl space-y-5 p-6">
+      <h1 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
+        <Logo size={40} /> Keys and settings
+      </h1>
       <Models prefs={data.prefs} />
       <Sites launcher={data.launcher} reload={() => void refetch()} />
       <Button variant="outline" onClick={() => logout.mutate()}>

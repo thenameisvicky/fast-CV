@@ -1,15 +1,29 @@
 import throng from 'throng';
 import { ClusterMemoryStorePrimary } from '@express-rate-limit/cluster-memory-store';
-import { createApplication } from './src/bootstrap/app';
-import { loadConfig } from './src/bootstrap/config';
+import { createApplication } from './src/infrastructure/bootstrap/app';
+import { loadConfig } from './src/infrastructure/bootstrap/config';
+import { newLogger } from './src/infrastructure/logger/logger';
 
-const config = loadConfig(); // fail before forking
+const config = loadConfig();
+const logger = newLogger(config.logLevel);
 
 void throng({
   count: config.workers,
   grace: 10_000,
-  // The primary holds the rate limit counters that all workers share.
-  master: () => new ClusterMemoryStorePrimary().init(),
+  master: () => {
+    logger.info(
+      {
+        env: config.env,
+        nodeEnv: config.nodeEnv,
+        port: config.port,
+        workers: config.workers,
+        logLevel: config.logLevel,
+      },
+      '[INTERNAL][BOOTSTRAP][CONFIG] loaded',
+    );
+    new ClusterMemoryStorePrimary().init();
+    logger.info('[INTERNAL][BOOTSTRAP][RATE_LIMIT] shared store initialised, starting workers');
+  },
   worker: async (id, disconnect) => {
     try {
       const app = await createApplication();

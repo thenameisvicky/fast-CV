@@ -16,7 +16,10 @@ async function registerSites() {
 }
 
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(() => void registerSites());
+  browser.runtime.onInstalled.addListener(({ reason }) => {
+    void registerSites();
+    if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
+  });
   browser.storage.onChanged.addListener((changes) => {
     const before = (changes.launcher?.oldValue as { sites?: string[] } | undefined)?.sites;
     const after = (changes.launcher?.newValue as { sites?: string[] } | undefined)?.sites;

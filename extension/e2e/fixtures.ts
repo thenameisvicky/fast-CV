@@ -14,7 +14,7 @@ function fakeWorld(): Server {
   return createServer((req, res) => {
     if (req.url === '/job') {
       res.setHeader('content-type', 'text/html');
-      return res.end(`<!doctype html><title>Job</title><nav>Home</nav><div class="job-description"><p>${JOB}</p></div>`);
+      return res.end(`<!doctype html><title>Site Reliability Engineer, Acme</title><nav>Home</nav><div class="job-description"><p>${JOB}</p></div>`);
     }
     let body = '';
     req.on('data', (chunk) => (body += chunk));
@@ -25,7 +25,8 @@ function fakeWorld(): Server {
         : {};
       res.setHeader('content-type', 'application/json');
       res.setHeader('access-control-allow-origin', req.headers.origin ?? '*');
-      res.end(JSON.stringify({ message: { content: JSON.stringify(answer) } }));
+      // slow enough to see the progress screen
+      setTimeout(() => res.end(JSON.stringify({ message: { content: JSON.stringify(answer) } })), 700);
     });
   });
 }

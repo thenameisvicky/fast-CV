@@ -51,11 +51,11 @@ function Extras() {
 
   return (
     <>
-      <Button variant="ghost" onClick={openSide}>
-        Side panel
+      <Button variant="ghost" className="justify-start font-medium!" onClick={openSide}>
+        Open in side panel
       </Button>
       {url && !shown && (
-        <Button variant="ghost" onClick={() => enable.mutate()}>
+        <Button variant="ghost" className="justify-start font-medium!" onClick={() => enable.mutate()}>
           Show button on this site
         </Button>
       )}

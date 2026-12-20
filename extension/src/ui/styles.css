@@ -5,21 +5,18 @@
 }
 
 @theme {
-  --color-background: #ffffff;
-  --color-foreground: #0a0a0a;
-  --color-muted: #f5f5f5;
-  --color-muted-foreground: #646464;
-  --color-border: #e5e5e5;
-  --color-primary: #111111;
-  --color-primary-foreground: #fafafa;
-  --color-destructive: #b91c1c;
+  --color-background: #fbf7ef;
+  --color-foreground: #1b1b1d;
+  --color-card: #fffdf8;
+  --color-muted: #f1e8d7;
+  --color-muted-foreground: #665f51;
+  --color-border: #e2d7c2;
+  --color-primary: #1f6f54;
+  --color-primary-foreground: #fbf7ef;
+  --color-gold: #caa228;
+  --color-stage: #131315;
+  --color-destructive: #a8321f;
   --font-sans: Inter, system-ui, sans-serif;
-}
-
-html,
-body,
-#root {
-  height: 100%;
 }
 
 body {
@@ -35,12 +32,68 @@ body {
   }
 }
 
+/* Everything you can press or read is a box with a solid lower edge, like a case set on a table. */
+@layer components {
+  .box {
+    @apply bg-card rounded-xl border-[1.5px];
+    border-color: var(--color-foreground);
+    box-shadow: 0 3px 0 var(--color-foreground);
+  }
+  .box-press {
+    transition:
+      transform 90ms,
+      box-shadow 90ms;
+  }
+  .box-press:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--color-foreground);
+  }
+  .box-press:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--color-foreground);
+  }
+  .stage {
+    @apply bg-stage text-background relative grid place-items-center overflow-hidden rounded-xl;
+    background-image: radial-gradient(rgb(202 162 40 / 22%) 1px, transparent 1.4px);
+    background-size: 10px 10px;
+  }
+}
+
 button:not(:disabled),
 select:not(:disabled) {
   cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-foreground);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen {
+    animation: screen-in 150ms ease-out;
+  }
+  .screen-back {
+    animation: screen-back 150ms ease-out;
+  }
+  .skeleton {
+    animation: skeleton 900ms steps(2) infinite;
+  }
+}
+@keyframes screen-in {
+  from {
+    transform: translateX(14px);
+    opacity: 0;
+  }
+}
+@keyframes screen-back {
+  from {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+}
+@keyframes skeleton {
+  50% {
+    opacity: 0.5;
+  }
 }

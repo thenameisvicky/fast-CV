@@ -17,11 +17,19 @@ export function SignIn() {
   const fields = submit.error instanceof RpcError ? submit.error.fields : {};
 
   return (
-    <div className="space-y-3 p-4">
-      <h1 className="text-base font-semibold">{signup ? 'Create an account' : 'Log in'}</h1>
+    <div className="space-y-4">
+      <h1 className="text-xl font-extrabold tracking-tight">{signup ? 'Create an account' : 'Log in'}</h1>
+      <div className="grid grid-cols-2 gap-3">
+        <Button variant="outline" disabled={social.isPending} onClick={() => social.mutate('google')}>
+          Google
+        </Button>
+        <Button variant="outline" disabled={social.isPending} onClick={() => social.mutate('github')}>
+          GitHub
+        </Button>
+      </div>
       <form
         noValidate
-        className="space-y-3"
+        className="space-y-3 border-t-[1.5px] border-dashed pt-4"
         onSubmit={(e: FormEvent<HTMLFormElement>) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
@@ -40,15 +48,7 @@ export function SignIn() {
           {signup ? 'Create account' : 'Log in'}
         </Button>
       </form>
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" onClick={() => social.mutate('google')}>
-          Google
-        </Button>
-        <Button variant="outline" onClick={() => social.mutate('github')}>
-          GitHub
-        </Button>
-      </div>
-      <button type="button" className="underline underline-offset-4" onClick={() => setSignup(!signup)}>
+      <button type="button" className="font-medium underline underline-offset-4" onClick={() => setSignup(!signup)}>
         {signup ? 'I already have an account' : 'Create an account'}
       </button>
     </div>

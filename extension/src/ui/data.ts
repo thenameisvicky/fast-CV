@@ -11,7 +11,16 @@ export const queryClient = new QueryClient({ defaultOptions: { queries: { retry:
 export const useAccount = () => useQuery({ queryKey: ['account'], queryFn: () => call('account') });
 export type Account = Extract<Awaited<ReturnType<typeof call<'account'>>>, { signedIn: true }>;
 
+/** After a choice kept in this browser: nothing on the server changed. */
+export const refreshChoices = async () => queryClient.setQueryData(['account'], await call('account', false));
+
 export const refresh = () => queryClient.invalidateQueries();
+
+// Signing in or out anywhere updates every open JumpJob page. Token renewals are not a change.
+browser.storage.onChanged.addListener((changes) => {
+  const session = changes.session;
+  if (session && Boolean(session.oldValue) !== Boolean(session.newValue)) void refresh();
+});
 
 /** The last craft, followed live: the background writes it to storage. */
 export function useCraft() {
@@ -27,6 +36,7 @@ export function useCraft() {
   return craft;
 }
 
+export const openWelcome = () => void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
 export const openDashboard = (path: string) => void browser.tabs.create({ url: DASHBOARD_URL + path });
 
 export async function downloadPdf(wireId: string | undefined) {

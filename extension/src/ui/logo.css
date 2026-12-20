@@ -1,0 +1,216 @@
+.jj-logo {
+  --jj-case: #1f6f54;
+  --jj-rocket: #fbf7ef;
+  --jj-gold: #caa228;
+  --jj-hot: #fff3c4;
+  /* on paper a bolt is inked and its wire is gold; in the dark both burn */
+  --jj-edge: #1b1b1d;
+  --jj-wire: #caa228;
+  /* the rocket before it reaches the case */
+  --jj-flying: var(--jj-case);
+  display: block;
+  flex: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.jj-dark .jj-logo {
+  --jj-flying: #fbf7ef;
+  --jj-edge: none;
+  --jj-wire: var(--jj-hot);
+}
+.jj-logo * {
+  transform-box: view-box;
+}
+.jj-handle {
+  fill: none;
+  stroke: var(--jj-case);
+  stroke-width: 13;
+}
+.jj-shell {
+  fill: var(--jj-case);
+}
+.jj-strap {
+  fill: var(--jj-gold);
+  stroke: var(--jj-gold);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.jj-over .jj-body {
+  fill: var(--jj-rocket);
+}
+.jj-under .jj-body {
+  fill: var(--jj-flying);
+}
+.jj-window {
+  fill: var(--jj-case);
+}
+.jj-flame,
+.jj-streaks,
+.jj-dots {
+  fill: var(--jj-gold);
+}
+.jj-flash {
+  fill: var(--jj-hot);
+}
+.jj-bolt {
+  fill: var(--jj-gold);
+  stroke: var(--jj-edge);
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 8;
+}
+.jj-wire {
+  fill: var(--jj-wire);
+}
+.jj-dark .jj-pose {
+  filter: drop-shadow(0 0 4px var(--jj-gold));
+}
+/* only the motion shows these */
+.jj-pose,
+.jj-flash,
+.jj-dots,
+.jj-streaks {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jj-logo[data-motion='once'] .jj-rocket,
+  .jj-logo[data-motion='loop'] .jj-rocket {
+    animation: jj-fly 1.5s both;
+  }
+  .jj-logo:not([data-motion='still']) .jj-case {
+    transform-origin: 100px 184px;
+    animation: jj-hit 1.5s both;
+  }
+  .jj-logo:not([data-motion='still']) .jj-streaks {
+    animation: jj-streak 1.5s both;
+  }
+  .jj-logo:not([data-motion='still']) .jj-flash {
+    animation: jj-flash 1.5s both;
+  }
+  .jj-logo:not([data-motion='still']) .jj-dots {
+    transform-origin: 100px 110px;
+    animation: jj-burst 1.5s both;
+  }
+  /* held poses, not tweens: the current jumps round the case */
+  .jj-logo:not([data-motion='still']) .jj-pose {
+    animation: jj-pose 0.07s calc(0.42s + var(--n) * 0.13s + var(--k) * 0.07s);
+  }
+  .jj-logo[data-motion='loop'] .jj-pose {
+    animation:
+      jj-pose 0.07s calc(0.42s + var(--n) * 0.13s + var(--k) * 0.07s),
+      jj-again 2.8s calc(1.6s + var(--n) * 0.7s + var(--k) * 0.07s) infinite;
+  }
+  .jj-logo[data-motion='loop'] .jj-rocket {
+    animation:
+      jj-fly 1.5s both,
+      jj-idle 0.16s 1.6s steps(2) infinite;
+  }
+}
+
+/* in fast, a step too far, yanked back, then still */
+@keyframes jj-fly {
+  0% {
+    transform: translate(-190px, 190px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  28% {
+    transform: translate(17px, -17px);
+  }
+  33% {
+    transform: translate(-9px, 9px);
+  }
+  38% {
+    transform: translate(6px, -6px);
+  }
+  43% {
+    transform: translate(-3px, 3px);
+  }
+  48%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes jj-hit {
+  0%,
+  26% {
+    transform: none;
+  }
+  29% {
+    transform: translate(11px, -9px) rotate(5deg);
+  }
+  34% {
+    transform: translate(-6px, 3px) rotate(-3deg);
+  }
+  39% {
+    transform: translate(4px, -2px) rotate(1.5deg);
+  }
+  45%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes jj-streak {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  22%,
+  29% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes jj-flash {
+  0%,
+  27% {
+    opacity: 0;
+  }
+  29% {
+    opacity: 0.95;
+  }
+  36%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes jj-burst {
+  0%,
+  27% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  31% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+@keyframes jj-pose {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+/* 0.07 of 2.8 seconds */
+@keyframes jj-again {
+  0% {
+    opacity: 1;
+    animation-timing-function: step-end;
+  }
+  2.5%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes jj-idle {
+  to {
+    transform: translate(1.5px, -1.5px);
+  }
+}

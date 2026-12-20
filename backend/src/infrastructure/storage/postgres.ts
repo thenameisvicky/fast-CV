@@ -5,7 +5,6 @@ import type { Row, Store } from './types';
 const camel = (name: string) => name.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 const snake = (name: string) => name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
-/** SQL access with soft delete applied here: every read and write skips inactive rows. */
 export class SqlStore implements Store {
   constructor(protected readonly client: Pool | PoolClient) {}
 
@@ -68,6 +67,17 @@ export class Postgres extends SqlStore {
 
   async ping(): Promise<void> {
     await this.pool.query('SELECT 1');
+  }
+
+  async checkTables(names: readonly string[]): Promise<void> {
+    const rows = await this.query<{ name: string }>(
+      `SELECT name FROM unnest($1::text[]) AS name
+       WHERE to_regclass(quote_ident(name)) IS NULL`,
+      [names],
+    );
+    if (rows.length) {
+      throw new Error(`missing tables: ${rows.map((r) => r.name).join(', ')}. Run the migrations`);
+    }
   }
 
   async transaction<T>(work: (store: Store) => Promise<T>): Promise<T> {

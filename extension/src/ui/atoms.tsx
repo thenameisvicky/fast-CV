@@ -1,8 +1,28 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { drawLogo, type Motion } from './logo';
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 
-export const control = 'w-full rounded-md border bg-background px-3 h-9 placeholder:text-muted-foreground';
+export const control =
+  'w-full rounded-lg border-[1.5px] border-foreground/25 bg-card px-3 h-10 placeholder:text-muted-foreground focus:border-foreground';
+
+export function Logo({ size, motion = 'once' }: { size: number; motion?: Motion }) {
+  const holder = useRef<HTMLSpanElement>(null);
+  const play = (how: Motion) => holder.current!.replaceChildren(drawLogo(size, how));
+  useLayoutEffect(() => play(motion), [size, motion]);
+  return (
+    <span ref={holder} onPointerEnter={() => motion === 'still' && play('once')} style={{ width: size, height: size }} />
+  );
+}
+
+/** The dark board the big logo plays on. */
+export const Stage = ({ motion, size = 96, className, children }: { motion?: Motion; size?: number; className?: string; children?: ReactNode }) => (
+  <div className={cx('stage jj-dark', className)}>
+    <Logo size={size} motion={motion} />
+    {children}
+  </div>
+);
 
 export function Button({
   variant = 'default',
@@ -14,14 +34,103 @@ export function Button({
       type="button"
       {...props}
       className={cx(
-        'inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 font-medium',
+        'inline-flex items-center justify-center gap-2 px-3 font-semibold',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        variant === 'default' && 'bg-primary text-primary-foreground',
-        variant === 'outline' && 'border hover:bg-muted',
-        variant === 'ghost' && 'hover:bg-muted',
+        variant === 'ghost' ? 'hover:bg-muted h-9 rounded-lg' : 'box box-press h-11',
+        variant === 'default' && 'bg-primary! text-primary-foreground',
         className,
       )}
     />
+  );
+}
+
+export const Chip = ({ tone = 'plain', children }: { tone?: 'plain' | 'gold' | 'pine'; children: ReactNode }) => (
+  <span
+    className={cx(
+      'shrink-0 rounded-md px-1.5 py-0.5 text-xs font-semibold',
+      tone === 'plain' && 'bg-muted',
+      tone === 'gold' && 'bg-gold text-foreground',
+      tone === 'pine' && 'bg-primary text-primary-foreground',
+    )}
+  >
+    {children}
+  </span>
+);
+
+/** A boxed row: what it is, what is chosen, and a way in to change it. */
+export function Row({
+  icon: Icon,
+  label,
+  value,
+  chip,
+  onClick,
+  disabled,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value?: string;
+  chip?: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="box box-press flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <Icon className="size-5 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className={cx('block truncate', value ? 'text-muted-foreground text-xs' : 'font-semibold')}>{label}</span>
+        {value && <span className="block truncate font-semibold">{value}</span>}
+      </span>
+      {chip}
+      <ChevronRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
+    </button>
+  );
+}
+
+/** One of several boxes, of which one is chosen. */
+export function Choice({
+  label,
+  text,
+  chip,
+  checked,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  text?: string;
+  chip?: ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={onClick}
+      className={cx(
+        'flex w-full items-center gap-3 rounded-xl border-[1.5px] px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50',
+        checked ? 'box' : 'border-foreground/25 bg-card hover:border-foreground',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cx('grid size-4 shrink-0 place-items-center rounded-full border-[1.5px]', checked ? 'border-foreground' : 'border-foreground/40')}
+      >
+        {checked && <span className="bg-primary size-2 rounded-full" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold">{label}</span>
+        {text && <span className="text-muted-foreground block text-xs">{text}</span>}
+      </span>
+      {chip}
+    </button>
   );
 }
 
@@ -39,18 +148,11 @@ export function Field({ label, error, children }: { label: string; error?: strin
   );
 }
 
-export function Alert({ children }: { children?: string }) {
+export function Alert({ children }: { children?: string | false }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-destructive rounded-md border border-current px-3 py-2 font-medium">
+    <p role="alert" className="text-destructive rounded-xl border-[1.5px] border-current px-3 py-2 font-medium">
       {children}
     </p>
   );
 }
-
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-center">
-    <p className="font-semibold">{title}</p>
-    <div className="text-muted-foreground">{children}</div>
-  </div>
-);

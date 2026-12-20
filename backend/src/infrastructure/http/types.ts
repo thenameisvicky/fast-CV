@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 
-export type AuthFunc = (req: Request) => Promise<void> | void;
+/** Says whether the request may go on to the validator and the controller. */
+export type AuthFunc = (req: Request) => boolean;
 
 export type ValidatorFunc<T> = (req: Request) => T;
 

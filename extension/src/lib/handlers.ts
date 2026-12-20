@@ -21,12 +21,20 @@ export interface CraftRequest {
   resumeId: string;
   jobText: string;
   jobUrl?: string;
+  jobTitle?: string;
   mode: Mode;
 }
 
+async function loadAccount() {
+  const [me, settings, resumes, models] = await Promise.all([api.me(), api.settings(), api.resumes(), api.models()]);
+  return { me, settings, resumes, models };
+}
+/** What the server last said, so changing a local choice does not ask it again. */
+let known: Awaited<ReturnType<typeof loadAccount>> | undefined;
+
 /** Choices made on the web apply until something is chosen in this browser. */
-async function preferences(): Promise<Prefs & { mode: Mode }> {
-  const [local, remote, me] = await Promise.all([store.prefs(), api.settings(), api.me()]);
+async function preferences({ settings: remote, me }: Pick<NonNullable<typeof known>, 'settings' | 'me'>): Promise<Prefs & { mode: Mode }> {
+  const local = await store.prefs();
   const provider = remote.default_provider;
   const vendor =
     provider === 'gemini' || provider === 'openai' || provider === 'anthropic' ? provider : undefined;
@@ -57,16 +65,17 @@ function llmFor(mode: Mode, prefs: Prefs): LlmSettings {
 }
 
 async function runCraft(request: CraftRequest, startedAt: number) {
-  const update = (patch: Partial<Craft>) =>
-    store.setCraft({ status: 'running', startedAt, ...patch });
+  const about = { startedAt, mode: request.mode, jobTitle: request.jobTitle };
+  const update = (patch: Partial<Craft>) => store.setCraft({ status: 'running', ...about, ...patch });
   // Chrome stops an idle background script; calling an API now and then keeps it awake.
   const awake = setInterval(() => void browser.runtime.getPlatformInfo(), 20_000);
   try {
-    const prefs = await preferences();
+    const [me, settings] = await Promise.all([api.me(), api.settings()]);
+    const prefs = await preferences({ me, settings });
     const jobUrl = request.jobUrl && /^https?:/.test(request.jobUrl) && request.jobUrl.length <= 2000 ? request.jobUrl : undefined;
 
     if (request.mode === 'managed') {
-      await update({ stage: 'Crafting, this can take a minute' });
+      await update({ stage: 'Writing and checking, up to a minute' });
       const models = await api.models();
       const model = models.find((m) => m.id === prefs.managedModelId) ?? models[0];
       if (!model) throw new Error('No managed model is available.');
@@ -76,7 +85,7 @@ async function runCraft(request: CraftRequest, startedAt: number) {
         job_description: request.jobText,
         job_url: jobUrl,
       });
-      return await store.setCraft({ status: 'done', startedAt, wireId: res.wire_id, run: res.result });
+      return await store.setCraft({ status: 'done', ...about, wireId: res.wire_id, run: res.result });
     }
 
     const llm = llmFor(request.mode, prefs);
@@ -85,7 +94,7 @@ async function runCraft(request: CraftRequest, startedAt: number) {
     await update({ stage: 'Checking it against your resume' });
     // The server checks the result against the resume, as it does for Managed. No key is sent.
     const checked = await api.render(resume.id, draft);
-    const done: Craft = { status: 'done', startedAt, run: checked.run };
+    const done: Craft = { status: 'done', ...about, run: checked.run };
     try {
       done.wireId = (
         await api.saveWire({
@@ -102,21 +111,21 @@ async function runCraft(request: CraftRequest, startedAt: number) {
     }
     await store.setCraft(done);
   } catch (e) {
-    await store.setCraft({ status: 'failed', startedAt, error: describeError(e) });
+    await store.setCraft({ status: 'failed', ...about, error: describeError(e) });
   } finally {
     clearInterval(awake);
   }
 }
 
 export const handlers = {
-  async account() {
-    if (!(await api.restore())) return { signedIn: false as const };
-    const [me, resumes, models, prefs] = await Promise.all([
-      api.me(),
-      api.resumes(),
-      api.models(),
-      preferences(),
-    ]);
+  async account(fresh = true) {
+    if (!(await api.restore())) {
+      known = undefined;
+      return { signedIn: false as const };
+    }
+    if (fresh || !known) known = await loadAccount();
+    const { me, resumes, models } = known;
+    const prefs = await preferences(known);
     const own = resumes.filter((r) => !r.is_template);
     return {
       signedIn: true as const,
@@ -158,7 +167,7 @@ export const handlers = {
       throw new Error('A resume is already being crafted.');
     }
     const startedAt = Date.now();
-    await store.setCraft({ status: 'running', startedAt, stage: 'Starting' });
+    await store.setCraft({ status: 'running', startedAt, mode: request.mode, jobTitle: request.jobTitle, stage: 'Starting' });
     void runCraft(request, startedAt); // the panel follows the progress in storage
   },
   async pdf(wireId: string | undefined) {

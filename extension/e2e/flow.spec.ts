@@ -11,6 +11,13 @@ test('sign up on the web, craft from a job page, track it on the board', async (
     if (shots) await page.screenshot({ path: `${shots}/${name}.png` });
   };
 
+  // installing opens the set-up page, waiting at the sign-in step
+  await expect.poll(() => context.pages().some((p) => p.url().endsWith('/welcome.html'))).toBe(true);
+  const welcome = context.pages().find((p) => p.url().endsWith('/welcome.html'))!;
+  await expect(welcome.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  await welcome.waitForTimeout(1500);
+  await shot(welcome, 'ext-welcome');
+
   await web.goto(`${DASHBOARD}/signin`);
   await web.getByRole('button', { name: 'Create an account' }).click();
   await web.getByLabel('Email').fill(email);
@@ -49,16 +56,42 @@ test('sign up on the web, craft from a job page, track it on the board', async (
   await expect.poll(() => job.frames().some((f) => f.url().includes('panel.html'))).toBe(true);
   const panel = job.frames().find((f) => f.url().includes('panel.html'))!;
 
+  await expect(panel.getByLabel('Email')).toBeVisible();
+  await shot(job, 'ext-signin');
   await panel.getByLabel('Email').fill(email);
   await panel.getByLabel('Password').fill('password-123');
   await panel.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(panel.getByRole('button', { name: /Written by Local model/ })).toBeVisible();
+  await expect(panel.getByRole('button', { name: /Site Reliability Engineer/ })).toBeVisible();
+  // the iframe is as tall as the panel, so nothing scrolls and nothing is empty
+  await expect.poll(() => panel.evaluate(() => Math.abs(document.getElementById('root')!.offsetHeight - innerHeight))).toBeLessThan(3);
+  await shot(job, 'ext-home');
+  await panel.getByRole('button', { name: /Written by/ }).click();
   await expect(panel.getByRole('radio', { name: 'Local' })).toBeChecked();
+  await shot(job, 'ext-model');
+  await panel.getByRole('button', { name: 'Back' }).click();
+  await panel.getByRole('button', { name: /Site Reliability Engineer/ }).click();
   await expect(panel.getByLabel('Job description')).toHaveValue(/Site Reliability Engineer at Acme/);
+  await shot(job, 'ext-job');
+  await panel.getByRole('button', { name: 'Use this job' }).click();
   await panel.getByRole('button', { name: 'Craft resume' }).click();
+  await expect(panel.getByText('Check it against your resume')).toBeVisible();
+  await job.waitForTimeout(700);
+  await shot(job, 'ext-working');
   const result = panel.getByRole('region', { name: 'Result' });
   await expect(result).toContainText('Site Reliability Engineer');
-  await shot(job, 'ext-craft');
   await expect(result.getByText(/keywords are in your resume/)).toBeVisible();
+  await job.waitForTimeout(300);
+  await shot(job, 'ext-result');
+  await panel.getByRole('button', { name: 'Back' }).click();
+  await expect(panel.getByText('Last one: Site Reliability Engineer, Acme')).toBeVisible();
+  await panel.getByRole('button', { name: 'Close' }).click();
+  await expect.poll(async () => (await panel.frameElement()).boundingBox()).toBe(null);
+
+  // the set-up page knows what is already done
+  await welcome.bringToFront();
+  await expect(welcome.getByRole('heading', { name: 'Open a job post' })).toBeVisible();
+  await shot(welcome, 'ext-welcome-done');
 
   await web.goto(`${DASHBOARD}/tracker`);
   const card = web.getByRole('region', { name: 'Saved' }).getByText('Acme');
@@ -112,6 +145,9 @@ test('the button can be moved and hidden; popup and side panel open', async ({ c
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`chrome-extension://${extensionId}/${name}.html`);
     await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+    await page.getByRole('button', { name: 'More' }).click();
+    await expect(page.getByRole('button', { name: 'Keys and settings' })).toBeVisible();
+    if (shots) await page.screenshot({ path: `${shots}/ext-${name}.png` });
   }
 
   const job = await context.newPage();
