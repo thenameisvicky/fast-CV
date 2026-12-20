@@ -1,10 +1,5 @@
-import type { Postgres } from '../infrastructure/storage/postgres';
-import type {
-  AuthIdentityTable,
-  FeatureFlagTable,
-  RefreshTokenTable,
-  UserDetailsTable,
-} from '../infrastructure/tables';
+import type { Database, Transaction } from '../infrastructure/storage/types';
+import type { UserDetailsTable } from '../infrastructure/tables';
 import type { Identity, SocialProvider } from './types';
 
 export interface NewRefreshToken {
@@ -15,55 +10,48 @@ export interface NewRefreshToken {
 export type Rotation = { userId: string } | 'invalid' | 'reused';
 
 export class AuthRepository {
-  constructor(private readonly db: Postgres) {}
+  constructor(private readonly db: Database) {}
 
   async findByEmail(email: string): Promise<UserDetailsTable | undefined> {
-    return (await this.db.find<UserDetailsTable>('userdetails', 'email = $1', [email]))[0];
+    return this.db.findOne('userdetails', { email });
   }
 
   async findById(id: string): Promise<UserDetailsTable | undefined> {
-    return (await this.db.find<UserDetailsTable>('userdetails', 'id = $1', [id]))[0];
+    return this.db.findOne('userdetails', { id });
   }
 
   createUser(email: string, passwordHash: string, displayName: string | null) {
-    return this.db.create<UserDetailsTable>('userdetails', { email, passwordHash, displayName });
+    return this.db.create('userdetails', { email, passwordHash, displayName });
   }
 
   async findFlags(userId: string): Promise<Record<string, boolean>> {
-    const rows = await this.db.find<FeatureFlagTable>('feature_flags', 'user_id = $1', [userId]);
+    const rows = await this.db.find('feature_flags', { userId });
     return Object.fromEntries(rows.map((r) => [r.key, r.enabled]));
   }
 
   upsertSocialUser(provider: SocialProvider, identity: Identity): Promise<UserDetailsTable> {
     return this.db.transaction(async (tx) => {
-      const [link] = await tx.find<AuthIdentityTable>(
-        'auth_identities',
-        'provider = $1 AND provider_subject = $2',
-        [provider, identity.subject],
-      );
+      const link = await tx.findOne('auth_identities', {
+        provider,
+        providerSubject: identity.subject,
+      });
       if (link) {
-        const [user] = await tx.find<UserDetailsTable>('userdetails', 'id = $1', [link.userId]);
-        return user!;
+        return (await tx.findOne('userdetails', { id: link.userId }))!;
       }
 
       let user: UserDetailsTable | undefined;
       if (identity.email) {
-        [user] = await tx.find<UserDetailsTable>('userdetails', 'email = $1', [identity.email]);
+        user = await tx.findOne('userdetails', { email: identity.email });
         if (user && !user.emailVerified) {
-          [user] = await tx.update<UserDetailsTable>(
+          [user] = await tx.update(
             'userdetails',
             { passwordHash: null, emailVerified: true },
-            'id = $1',
-            [user.id],
+            { id: user.id },
           );
-          await tx.query(
-            `UPDATE refresh_tokens SET revoked_at = now(), updated_at = now()
-             WHERE user_id = $1 AND revoked_at IS NULL`,
-            [user!.id],
-          );
+          await this.revokeAll(tx, user!.id);
         }
       }
-      user ??= await tx.create<UserDetailsTable>('userdetails', {
+      user ??= await tx.create('userdetails', {
         email: identity.email,
         emailVerified: identity.email !== null,
         displayName: identity.name,
@@ -83,29 +71,21 @@ export class AuthRepository {
 
   rotateRefreshToken(tokenHash: string, next: NewRefreshToken): Promise<Rotation> {
     return this.db.transaction(async (tx) => {
-      const [current] = await tx.query<RefreshTokenTable>(
-        'SELECT * FROM refresh_tokens WHERE token_hash = $1 AND is_active FOR UPDATE',
-        [tokenHash],
-      );
+      const current = await tx.findOne('refresh_tokens', { tokenHash }, { forUpdate: true });
       if (!current) return 'invalid';
       if (current.revokedAt) {
-        await tx.query(
-          `UPDATE refresh_tokens SET revoked_at = now(), updated_at = now()
-           WHERE user_id = $1 AND revoked_at IS NULL`,
-          [current.userId],
-        );
+        await this.revokeAll(tx, current.userId);
         return 'reused';
       }
       if (current.expiresAt.getTime() <= Date.now()) return 'invalid';
-      const replacement = await tx.create<RefreshTokenTable>('refresh_tokens', {
+      const replacement = await tx.create('refresh_tokens', {
         userId: current.userId,
         ...next,
       });
       await tx.update(
         'refresh_tokens',
         { revokedAt: new Date(), replacedBy: replacement.id },
-        'id = $1',
-        [current.id],
+        { id: current.id },
       );
       return { userId: current.userId };
     });
@@ -115,8 +95,11 @@ export class AuthRepository {
     await this.db.update(
       'refresh_tokens',
       { revokedAt: new Date() },
-      'token_hash = $1 AND revoked_at IS NULL',
-      [tokenHash],
+      { tokenHash, revokedAt: null },
     );
+  }
+
+  private async revokeAll(tx: Transaction, userId: string): Promise<void> {
+    await tx.update('refresh_tokens', { revokedAt: new Date() }, { userId, revokedAt: null });
   }
 }

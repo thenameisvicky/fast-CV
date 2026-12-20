@@ -1,4 +1,3 @@
-/** The plan a user is on. */
 export interface SubscriptionTable {
   id: string;
   userId: string;
@@ -7,7 +6,7 @@ export interface SubscriptionTable {
   status: 'active' | 'past_due' | 'canceled';
   currentPeriodEnd: Date | null;
   providerCustomerId: string | null;
-  /** false means soft deleted */
+  planNotice: 'ending_soon' | 'ended' | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

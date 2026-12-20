@@ -1,6 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import express, { type ErrorRequestHandler, type Express } from 'express';
+import { registerCrons } from '../../cron';
 import { AppError } from '../http/types';
 import { writeError, writeFailure } from '../http/responseHandler';
 import { cors, requestContext, requestLogger } from '../middleware/middleware';
@@ -26,6 +27,8 @@ export class Application {
     });
     const actual = (this.server!.address() as AddressInfo).port;
     this.deps.logger.info({ port: actual }, '[INTERNAL][BOOTSTRAP][START] application running');
+    await this.deps.cron.start();
+    this.deps.logger.info('[INTERNAL][CRON][START] crons started');
     return actual;
   }
 
@@ -34,6 +37,7 @@ export class Application {
       await new Promise((resolve) => this.server!.close(resolve));
       this.server = undefined;
     }
+    await this.deps.cron.stop();
     await this.deps.queue.close();
     await this.deps.db.close();
   }
@@ -49,6 +53,8 @@ export async function createApplication(overrides: Overrides = {}): Promise<Appl
   app.use(requestContext, requestLogger(deps.logger), cors(config.allowedOrigins));
   registerRoutes(app, deps, config);
   deps.logger.info('[INTERNAL][BOOTSTRAP][ROUTES] registered');
+  registerCrons(deps.cron, deps.cronService, deps.logger);
+  deps.logger.info('[INTERNAL][BOOTSTRAP][CRONS] registered');
 
   app.use((_req, res) => writeError(res, 404, 'not_found', 'not found'));
   const lastResort: ErrorRequestHandler = (err, req, res, _next) => {

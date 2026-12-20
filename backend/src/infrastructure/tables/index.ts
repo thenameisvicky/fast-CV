@@ -1,18 +1,52 @@
-export type { UserDetailsTable } from './userdetails.table';
-export type { AuthIdentityTable } from './auth_identities.table';
-export type { RefreshTokenTable } from './refresh_tokens.table';
-export type { FeatureFlagTable } from './feature_flags.table';
-export type { SubscriptionTable } from './subscriptions.table';
-export type { CreditGrantTable } from './credit_grants.table';
-export type { UsageEventTable } from './usage_events.table';
-export type { UserSettingsTable } from './usersettingsdetails.table';
-export type { UserResumeTable } from './userresumedetails.table';
-export type { ModelTable } from './models.table';
-export type { WireTable } from './wires.table';
-export type { LlmProviderDetailTable } from './llmproviderdetails.table';
-export type { PointContactEmailDetailTable } from './pointcontactemaildetails.table';
+import type { UserDetailsTable } from './userdetails.table';
+import type { AuthIdentityTable } from './auth_identities.table';
+import type { RefreshTokenTable } from './refresh_tokens.table';
+import type { FeatureFlagTable } from './feature_flags.table';
+import type { SubscriptionTable } from './subscriptions.table';
+import type { CreditGrantTable } from './credit_grants.table';
+import type { UsageEventTable } from './usage_events.table';
+import type { UserSettingsTable } from './usersettingsdetails.table';
+import type { UserResumeTable } from './userresumedetails.table';
+import type { ModelTable } from './models.table';
+import type { WireTable } from './wires.table';
+import type { LlmProviderDetailTable } from './llmproviderdetails.table';
+import type { PointContactEmailDetailTable } from './pointcontactemaildetails.table';
+import type { CronTable } from './cron.table';
 
-/** Every table of the database. The server checks at startup that they all exist. */
+export type {
+  UserDetailsTable,
+  AuthIdentityTable,
+  RefreshTokenTable,
+  FeatureFlagTable,
+  SubscriptionTable,
+  CreditGrantTable,
+  UsageEventTable,
+  UserSettingsTable,
+  UserResumeTable,
+  ModelTable,
+  WireTable,
+  LlmProviderDetailTable,
+  PointContactEmailDetailTable,
+  CronTable,
+};
+
+export interface TableModels {
+  userdetails: UserDetailsTable;
+  auth_identities: AuthIdentityTable;
+  refresh_tokens: RefreshTokenTable;
+  feature_flags: FeatureFlagTable;
+  subscriptions: SubscriptionTable;
+  credit_grants: CreditGrantTable;
+  usage_events: UsageEventTable;
+  usersettingsdetails: UserSettingsTable;
+  userresumedetails: UserResumeTable;
+  models: ModelTable;
+  wires: WireTable;
+  llmproviderdetails: LlmProviderDetailTable;
+  pointcontactemaildetails: PointContactEmailDetailTable;
+  cron: CronTable;
+}
+
 export const TABLES = [
   'userdetails',
   'auth_identities',
@@ -27,6 +61,7 @@ export const TABLES = [
   'wires',
   'llmproviderdetails',
   'pointcontactemaildetails',
-] as const;
+  'cron',
+] as const satisfies readonly (keyof TableModels)[];
 
 export type TableName = (typeof TABLES)[number];

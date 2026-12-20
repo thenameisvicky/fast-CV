@@ -52,6 +52,12 @@ All backend settings are environment variables, set in `.vscode/launch.json`. Th
   SELECT id, 10, 10, 'manual' FROM userdetails WHERE email = 'you@example.com';
   ```
 
+- **Crons:** registered in `backend/src/cron/index.ts`; their times and switches are in the `cron` table. To turn one off without a restart:
+
+  ```sql
+  UPDATE cron SET is_enabled = false WHERE name = 'plan_reminder';
+  ```
+
 - **Local models:** start Ollama with `OLLAMA_ORIGINS` set to the value shown on the extension's settings page.
 
 To run everything in containers, export `JWT_SECRET` and `ENCRYPTION_KEY` in your shell and run `docker compose --profile app up --build` in `backend/`.

@@ -1,69 +1,52 @@
-import type { Postgres } from '../infrastructure/storage/postgres';
+import type { Database } from '../infrastructure/storage/types';
 import type { UserResumeTable, UserSettingsTable } from '../infrastructure/tables';
 import type { ResumeRequest } from './types';
 
 export class SettingsRepository {
-  constructor(private readonly db: Postgres) {}
+  constructor(private readonly db: Database) {}
 
   async findSettings(userId: string): Promise<UserSettingsTable | undefined> {
-    const rows = await this.db.find<UserSettingsTable>('usersettingsdetails', 'user_id = $1', [
-      userId,
-    ]);
-    return rows[0];
+    return this.db.findOne('usersettingsdetails', { userId });
   }
 
   async saveSettings(userId: string, row: Partial<UserSettingsTable>): Promise<void> {
-    await this.db.query(
-      `INSERT INTO usersettingsdetails (user_id, default_provider, default_model, local_llm_url, api_keys)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (user_id) DO UPDATE SET default_provider = $2, default_model = $3,
-         local_llm_url = $4, api_keys = $5, updated_at = now()`,
-      [userId, row.defaultProvider, row.defaultModel, row.localLlmUrl, JSON.stringify(row.apiKeys)],
-    );
+    await this.db.upsert('usersettingsdetails', { ...row, userId }, 'userId');
   }
 
   listResumes(userId: string): Promise<UserResumeTable[]> {
-    return this.db.find<UserResumeTable>(
-      'userresumedetails',
-      'user_id = $1 OR user_id IS NULL',
-      [userId],
-      'user_id NULLS LAST, updated_at DESC',
-    );
+    return this.db.find('userresumedetails', [{ userId }, { userId: null }], {
+      orderBy: [
+        ['userId', 'asc'],
+        ['updatedAt', 'desc'],
+      ],
+    });
   }
 
   async findResume(userId: string, id: string): Promise<UserResumeTable | undefined> {
-    const rows = await this.db.find<UserResumeTable>(
-      'userresumedetails',
-      'id = $1 AND (user_id = $2 OR user_id IS NULL)',
-      [id, userId],
-    );
-    return rows[0];
+    return this.db.findOne('userresumedetails', [
+      { id, userId },
+      { id, userId: null },
+    ]);
   }
 
   createResume(userId: string, input: ResumeRequest, limit: number) {
     return this.db.transaction(async (tx) => {
-      await tx.query('SELECT id FROM userdetails WHERE id = $1 FOR UPDATE', [userId]);
-      const owned = await tx.find('userresumedetails', 'user_id = $1', [userId]);
-      if (owned.length >= limit) return null;
-      return tx.create<UserResumeTable>('userresumedetails', {
-        userId,
-        name: input.name,
-        content: JSON.stringify(input.content),
-      });
+      await tx.findOne('userdetails', { id: userId }, { forUpdate: true });
+      if ((await tx.count('userresumedetails', { userId })) >= limit) return null;
+      return tx.create('userresumedetails', { userId, name: input.name, content: input.content });
     });
   }
 
   async updateResume(userId: string, id: string, input: ResumeRequest) {
-    const rows = await this.db.update<UserResumeTable>(
+    const rows = await this.db.update(
       'userresumedetails',
-      { name: input.name, content: JSON.stringify(input.content) },
-      'id = $1 AND user_id = $2',
-      [id, userId],
+      { name: input.name, content: input.content },
+      { id, userId },
     );
     return rows[0];
   }
 
   deleteResume(userId: string, id: string): Promise<number> {
-    return this.db.delete('userresumedetails', 'id = $1 AND user_id = $2', [id, userId]);
+    return this.db.delete('userresumedetails', { id, userId });
   }
 }

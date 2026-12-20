@@ -7,6 +7,9 @@ import { BillingService } from '../../billing/service';
 import { AuthMiddleware, newRateLimiter } from '../middleware/middleware';
 import { RATE_LIMITS } from '../middleware/constants';
 import { BuilderEngineService } from '../../builderEngine/service';
+import { CronRepository } from '../../cron/repository';
+import { CronService } from '../../cron/service';
+import { Cron } from '../cron';
 import { Consumer } from '../queue/consumer';
 import { Producer } from '../queue/producer';
 import { SettingsRepository } from '../../settings/repository';
@@ -39,6 +42,8 @@ export interface Dependencies {
   billingService: BillingService;
   settingsService: SettingsService;
   resumeService: ResumeService;
+  cronService: CronService;
+  cron: Cron;
 }
 
 export async function loadDeps(config: Config, overrides: Overrides): Promise<Dependencies> {
@@ -104,5 +109,7 @@ export async function loadDeps(config: Config, overrides: Overrides): Promise<De
     billingService,
     settingsService,
     resumeService,
+    cronService: new CronService(new CronRepository(db)),
+    cron: new Cron(db, logger),
   };
 }

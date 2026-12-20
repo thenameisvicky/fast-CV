@@ -29,13 +29,6 @@ export interface Usage {
   costUsd: number;
 }
 
-export interface UsageSummary {
-  id: string;
-  model: string;
-  creditsSpent: number;
-  createdAt: Date;
-}
-
 export interface BillingResponse {
   plan: PlanKey;
   billing_period: BillingPeriod;
