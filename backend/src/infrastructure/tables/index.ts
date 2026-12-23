@@ -12,6 +12,8 @@ import type { WireTable } from './wires.table';
 import type { LlmProviderDetailTable } from './llmproviderdetails.table';
 import type { PointContactEmailDetailTable } from './pointcontactemaildetails.table';
 import type { CronTable } from './cron.table';
+import type { WatcherTable } from './watchers.table';
+import type { JobPostingTable } from './job_postings.table';
 
 export type {
   UserDetailsTable,
@@ -28,6 +30,8 @@ export type {
   LlmProviderDetailTable,
   PointContactEmailDetailTable,
   CronTable,
+  WatcherTable,
+  JobPostingTable,
 };
 
 export interface TableModels {
@@ -45,6 +49,8 @@ export interface TableModels {
   llmproviderdetails: LlmProviderDetailTable;
   pointcontactemaildetails: PointContactEmailDetailTable;
   cron: CronTable;
+  watchers: WatcherTable;
+  job_postings: JobPostingTable;
 }
 
 export const TABLES = [
@@ -62,6 +68,8 @@ export const TABLES = [
   'llmproviderdetails',
   'pointcontactemaildetails',
   'cron',
+  'watchers',
+  'job_postings',
 ] as const satisfies readonly (keyof TableModels)[];
 
 export type TableName = (typeof TABLES)[number];

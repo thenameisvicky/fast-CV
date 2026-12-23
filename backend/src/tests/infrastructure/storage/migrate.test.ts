@@ -31,7 +31,7 @@ describe('migrations', () => {
     await admin.query('DROP DATABASE empty_db');
     await admin.end();
 
-    expect(tables.rows).to.have.length(14);
+    expect(tables.rows).to.have.length(16);
     expect(tables.rows.filter((r) => r.soft_delete !== '1')).to.deep.equal([]);
     expect(indexes.rows).to.deep.equal([]);
   });

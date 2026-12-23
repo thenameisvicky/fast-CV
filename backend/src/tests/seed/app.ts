@@ -19,6 +19,8 @@ export interface TestApp {
 
 // Children first.
 const TABLES = [
+  'job_postings',
+  'watchers',
   'pointcontactemaildetails',
   'llmproviderdetails',
   'wires',
