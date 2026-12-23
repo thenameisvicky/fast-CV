@@ -58,6 +58,8 @@ All backend settings are environment variables, set in `.vscode/launch.json`. Th
   UPDATE cron SET is_enabled = false WHERE name = 'plan_reminder';
   ```
 
+  `website_watcher` checks the careers pages people watch every 30 minutes; switch it off the same way with `WHERE name = 'website_watcher'`.
+
 - **Local models:** start Ollama with `OLLAMA_ORIGINS` set to the value shown on the extension's settings page.
 
 To run everything in containers, export `JWT_SECRET` and `ENCRYPTION_KEY` in your shell and run `docker compose --profile app up --build` in `backend/`.

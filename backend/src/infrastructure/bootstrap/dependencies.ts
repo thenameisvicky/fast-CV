@@ -10,6 +10,10 @@ import { BuilderEngineService } from '../../builderEngine/service';
 import { CronRepository } from '../../cron/repository';
 import { CronService } from '../../cron/service';
 import { Cron } from '../cron';
+import { WatcherRepository } from '../../watcher/repository';
+import { WatcherService } from '../../watcher/service';
+import { successFactorsFetcher } from '../../watcher/successFactors';
+import type { JobFetcher } from '../../watcher/types';
 import { Consumer } from '../queue/consumer';
 import { Producer } from '../queue/producer';
 import { SettingsRepository } from '../../settings/repository';
@@ -29,6 +33,7 @@ export interface Overrides {
   logger?: Logger;
   identityProviders?: IdentityProviders;
   llm?: LlmClient;
+  jobFetcher?: JobFetcher;
 }
 
 export interface Dependencies {
@@ -43,6 +48,7 @@ export interface Dependencies {
   settingsService: SettingsService;
   resumeService: ResumeService;
   cronService: CronService;
+  watcherService: WatcherService;
   cron: Cron;
 }
 
@@ -110,6 +116,11 @@ export async function loadDeps(config: Config, overrides: Overrides): Promise<De
     settingsService,
     resumeService,
     cronService: new CronService(new CronRepository(db)),
+    watcherService: new WatcherService(
+      new WatcherRepository(db),
+      overrides.jobFetcher ?? successFactorsFetcher(),
+      logger,
+    ),
     cron: new Cron(db, logger),
   };
 }

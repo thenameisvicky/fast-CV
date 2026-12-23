@@ -53,7 +53,7 @@ export async function createApplication(overrides: Overrides = {}): Promise<Appl
   app.use(requestContext, requestLogger(deps.logger), cors(config.allowedOrigins));
   registerRoutes(app, deps, config);
   deps.logger.info('[INTERNAL][BOOTSTRAP][ROUTES] registered');
-  registerCrons(deps.cron, deps.cronService, deps.logger);
+  registerCrons(deps.cron, deps.cronService, deps.watcherService, deps.logger);
   deps.logger.info('[INTERNAL][BOOTSTRAP][CRONS] registered');
 
   app.use((_req, res) => writeError(res, 404, 'not_found', 'not found'));
